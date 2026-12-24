@@ -97,3 +97,148 @@ Extend OpenCode with your own hooks, transforms, and tools, then publish your pl
 **8 lessons**
 
 You're still accountable for every line an agent writes. Debug with evidence, refactor safely, ship small changes, and run multiple agents without making a mess.
+
+
+## CH1: Agent Harness
+
+### L1: Learn AI Coding
+
+OpenCode wordmark over a dark background collage of faint developer tool logos.
+
+AI slop is here. It's come for art, it's come for writing, and it's come for coding. That said, four years into "AI is taking your job," the need for human artists, writers, and developers remains. Why?
+
+It's the "slop" part. LLMs are a stochastic reversion to the mean: an average of what a human expert might create given the same inputs. But averages are, well, average. Good teams want better than average.
+
+LLMs are incredible productivity boosters if you use them with precision, judgment, and taste. This course will teach you to use agentic AI tooling effectively as a developer. We'll use OpenCode, but everything we cover also applies to tools like Claude Code, Codex, and the rest.
+
+You Need Coding Skills
+"Vibe coding" is the "practice" of generating code with AI and shipping it with near-zero oversight. It's what overly enthusiastic product managers non-developers do.
+
+This is not a course on vibe coding! This is a course for people with at least a basic understanding of code, who want to boost their productivity. Non-technical people can also multiply their productivity with AI... but the multiplier is often negative.
+
+Boot.dev CLI
+We'll use the Boot.dev CLI to test work on your machine. The CLI has two modes:
+
+bootdev run <id> runs checks without submitting.
+
+bootdev run -s <id> or bootdev submit <id> submits your work and marks the lesson complete when it passes.
+
+for Windows Users
+If you try to complete this course without WSL 2 installed on Windows, you're gonna have a bad time.
+
+Assignment
+Install the bootdev CLI if you haven't already.
+
+Run bootdev --version to confirm it works.
+
+Run bootdev login and complete the login flow.
+
+Submit the CLI tests.
+
+### L2: Chat, Autocomplete, and Agents
+Click to hide video
+
+Not every AI coding tool does the same job. "Agents" became a wild buzzword over the last year, and non-technical people use the term incorrectly all the time. I think of AI-use in three buckets:
+
+Chat explains ideas and answers questions. Whether it happens in a browser, in your editor, or on Boot.dev with Boots, it's still just a conversation with an LLM.
+
+Autocomplete suggests the rest of the line or code block when you're writing code. This one is very editor-specific. It's about ergonomics and UX more than anything. Functionally, it's when you start typing a function name and your editor suggests the rest, allowing you to press tab to accept.
+
+Agents are where the biggest boost in productivity has been. You interact with them conversationally inside a harness, but on each turn of the conversation they can use the harness to run commands on your machine, read and write files, run tests, and use tools to gather information. Agents handle an entire coding workflow.
+
+Frankly, with how powerful agents have become, my chat-only and autocomplete usage has gone down dramatically. Agents are >90% of my AI coding workflow.
+
+### L3: Installing OpenCode
+
+OpenCode is an open-source AI coding agent. It can read your repository, edit files, run commands, and use your local dev tooling to validate its own work.
+
+If that sounds similar to Claude Code, Cursor, or Codex, that's because it is. They all do the same thing: let an LLM work inside a real software project instead of just chatting about one.
+
+I've used Claude Code, Cursor, and Zed's in-editor agents. They're all in the same category, but I think the OpenCode team's taste, especially around UX, is the best.
+
+OpenCode is:
+
+Terminal-first: Everyone on the team can use it no matter which editor they prefer.
+
+Open-source: It has a big community contributing to it, and you can see for yourself how it works under the hood.
+
+Provider-agnostic: It isn't tied to one AI provider (like Anthropic or OpenAI), so you can choose your favorite.
+
+Optimized for UX: The team isn't trying to sell models, so all their energy goes into improving the agent itself.
+
+Sloperator
+In this course, we'll be working on "Sloperator," an interpreter for the SlopLang programming language. You'll use OpenCode to help you build Sloperator and learn about effective agentic AI usage. Sloperator is written in Python, but runs .slop files, which are text files containing SlopLang code.
+
+Assignment
+Get OpenCode running in Sloperator and use it to submit the lesson on your behalf.
+
+Install OpenCode V2:
+
+curl -fsSL https://opencode.ai/v2/install | bash
+
+Install uv if you don't already have it:
+
+curl -fsSL https://docs.astral.sh/uv/install.sh | bash
+
+Restart your terminal, then confirm both tools work:
+
+opencode --version
+uv --version
+
+Install Python 3.13 using uv if you don't already have it:
+
+uv python install 3.13
+
+Clone the Sloperator starter repo and cd into it:
+
+git clone https://github.com/bootdotdev/learn-ai-coding-starter.git
+cd learn-ai-coding-starter
+
+Use uv to install the project's development dependencies (pytest, Ruff, and ty):
+
+uv sync
+
+Run opencode from the project's root to open its chat interface.
+
+Tell OpenCode's pre-selected free model to:
+
+Use uv to run examples/hello.slop using the sloperator.py interpreter. Don't change any files.
+
+Ensure the agent runs the command and confirm the output is hello, slop.
+
+Now you are agentic coding! The CLI run and submit commands have been replaced with a copy-pasteable prompt to tell your agent how to submit on your behalf.
+
+Copy the Submit prompt from the test panel, paste it into OpenCode's chat, and send it. Approve the command if asked.
+
+### L4: OpenCode Console
+OpenCode Console is a suite of hosted services offered by the same team that develops the OpenCode agent. The console gives you access to a large catalog of AI coding models, some of which are free, which means you can complete this course without paying anything.
+
+You don't have to authenticate to Console to use its free models – but we recommend it, as there are certain features that do require auth.
+
+Of course, the OpenCode agent can also connect directly to other providers. In this course, if you don't already have a preferred provider, we recommend using OpenCode Console with a free model. If you already have a ChatGPT, Google Gemini, or other provider account, we recommend just using that.
+
+The Connect Command
+Using the /connect command inside an OpenCode session connects to a provider like OpenCode Console or ChatGPT:
+
+/connect
+
+The Models Command
+The /models command opens the model selector, so you can search for a model and switch to it.
+
+DeepSeek V4.1 Flash
+If you don't already have a preferred provider – for example, a Claude account with an API key, or a ChatGPT account with a paid subscription – we recommend DeepSeek V4.1 Flash Free, provided through OpenCode Console.
+
+The DeepSeek V4.1 Flash Free endpoint is available for a limited time. OpenCode states that the provider retains no request data and doesn't use it for model training. Still, don't send private information or credentials through this.
+
+Assignment
+Select a model. Using OpenCode Console is optional, but you need to use something.
+
+Run /models in an OpenCode session in the project repo.
+
+Search for and select DeepSeek V4.1 Flash Free and choose the high thinking variant. (Or select your model of choice.)
+
+select DeepSeek V4.1 Flash Free
+
+Tell OpenCode to run opencode models and confirm that you see a list of <provider>/<model> entries.
+
+Have OpenCode submit the CLI tests from the project root. Again, you can copy-paste the prompt from the test panel.
