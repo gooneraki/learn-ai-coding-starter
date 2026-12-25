@@ -973,3 +973,170 @@ Review the diff of the changes.
 Tell OpenCode to run and submit the CLI tests from the project root.
 
 After submitting, use Ctrl+T again (if needed) to return to your usual thinking variant. For DeepSeek V4.1 Flash Free, stick with high.
+
+### L6: Payment Strategies
+If you're not self-hosting, then you're using someone else's electricity and hardware to run an LLM. If you want serious LLM access for daily coding work, you've gotta pay for it. There are really only two ways to pay:
+
+Pay-per-token API access via provider keys and /connect
+
+Subscription-based provider access, for example ChatGPT Plus/Pro, Gemini AI Ultra, or Claude Max
+
+Pay Per Token
+With pay-per-token pricing, every request has a direct unit cost. Base-tier, uncached prices from OpenCode Console are, at the time of writing:
+
+Model	Model ID	Input (per 1M)	Output (per 1M)
+DeepSeek V4.1 Flash Free	deepseek-v4.1-flash-free	Free	Free
+GPT 5.6 Sol	gpt-5.6-sol	$4.00	$20.00
+Claude Opus 5	claude-opus-5	$5.00	$25.00
+Claude Fable 5.1	claude-fable-5-1	$10.00	$50.00
+Usage-based pricing may be the most cost-effective option if you're not using many tokens and you're using cheaper models. Pay-per-token is also typically the only option when you build AI into a live product, such as your favorite baked-salmon-loving bear.
+
+Subscription Access
+Many providers also offer subscriptions for coding, but the tools they support vary by plan. Subscriptions simplify billing and reduce the chance that you accidentally light a ton of money on fire, but there are tradeoffs:
+
+Some high-tier subscriptions cost around $100-$500/month, which is a lot if you aren't using at least that much API-equivalent value.
+
+Subscriptions are not actually unlimited. They are still throttled and rate-limited. That said, if you're coding regularly, they can save you a lot of money. I get well over $1,000 of usage out of my $200/month subscription, so for me it's a no-brainer.
+
+#### Quiz Explained
+1. A model subscription guarantees unlimited usage. The answer is False. The lesson says subscriptions are still throttled and rate-limited. They're priced as a flat fee for a large amount of usage, but there's a ceiling on it.
+
+2. If you self-host an open-weight model, which costs do you cover? The answer is your own hardware and electricity. When you self-host, you run the model on your machine, so you pay for the computer (or GPU) and the power it draws. You don't pay the model developer per token or a subscription, and the training data cost was already paid by the developer before the model was released.
+
+3. For occasional use of a paid model, which payment option is most cost-effective? The answer is pay-per-token. You're charged only for the tokens you actually send and receive, so light use costs very little. A monthly subscription is a fixed fee you pay whether you use it or not, so it only makes sense when your usage is heavy enough to be worth more than that fee. The lesson notes that pay-per-token is most cost-effective when you aren't using many tokens and are using cheaper models.
+
+### L7: Cost Effectiveness
+With each new prompt, you can quickly switch models with /models and variants with ctrl+t. Those are your two main levers for controlling cost.
+
+More complex task? Smarter model, higher reasoning.
+
+Less complex task? Cheaper model, lower reasoning.
+
+You can waste a lot of time micromanaging this on every prompt. I just use a sane default for most work.
+
+Monitoring Costs
+As you're watching OpenCode do its thing, keep an eye on the right sidebar's "Context" section. You'll see something like this:
+
+Context
+147,529 tokens
+37% used
+$5.56 spent
+
+This tells me that my current session, OpenCode's term for a conversation, has an estimated token (API) cost of $5.56 so far, which is not necessarily what you pay under a subscription due to the subsidy.
+
+I/O and Compute Aren't Expensive
+Many developers new to AI assume time = money in coding sessions. Not really. OpenCode can spend a lot of time on a task without creating a huge inference bill. You pay for tokens, not time.
+
+For example, these things can take a while without adding much inference cost:
+
+Running computationally heavy test suites
+
+Executing SQL queries that take a long time to return
+
+Making many long-running network calls
+
+#### Quiz Explained
+Here is a breakdown of why each answer is correct:
+
+Question 1: Long turns always cost more money than short turns.
+Answer: False
+
+In AI tooling like OpenCode, you pay for API inference, which is billed based on tokens (input and output text/code), not time. A turn might take 10 minutes because it's running a slow test suite or waiting on network requests, but produce very few tokens. Conversely, a short turn that generates thousands of tokens of code in seconds could cost significantly more. Because time elapsed does not directly correlate with token usage, long turns do not automatically cost more.
+
+Question 2: Using a pay-per-token API, what costs money while OpenCode runs tests?
+Answer: Tokens
+
+API providers only charge for the data sent to and received from the model. While tests run on your local machine or server, the execution time, compute, and passed/failed results themselves do not generate API charges. The only thing billing your API account is the tokens sent back and forth (such as test output fed back into the model's context or new prompts).
+
+Question 3: How should you choose your model and reasoning level?
+Answer: Start with a sensible default and adjust when the task calls for it.
+
+Constantly micromanaging models and reasoning parameters for every single prompt wastes time and developer focus. Conversely, locking yourself to either extreme (always using the most expensive reasoning model or always using the cheapest, weakest one) either drains your budget unnecessarily or harms code quality. Picking a reliable, well-rounded default for general work and bumping up to higher reasoning only for thorny problems strikes the right balance between cost and efficiency.
+
+## CH3: Tools
+### L1: Tools
+Tools are how an agent does stuff, rather than just talking about stuff.
+
+Without tools, an LLM can only respond with text in a chat window. Sure, it can suggest that you run a command, describe a refactor, or explain how to debug something, but it can't actually do it for you.
+
+With tools, it can.
+
+What Is a Tool?
+A tool is essentially a function the model is allowed to call. For example, OpenCode comes with a read tool that lets the model read files.
+
+How Do Agents Use Tools?
+The agent harness, OpenCode, tells the agent about the tools in its prompt:
+
+Which tools are available
+
+What each tool does
+
+What arguments each tool accepts
+
+If the model wants to read a file, for example, it has to generate a tool call: a structured request using JSON. It includes the tool name and arguments, kinda like this:
+
+{
+  "tool": "read",
+  "args": {
+    "path": "internal/api/handlers.go"
+  }
+}
+
+OpenCode parses that request and calls the read tool with the supplied arguments, such as the file path.
+
+Then OpenCode responds to the model with the file contents.
+
+The model can then use that information to respond to you or choose another tool call. The model didn't actually call the tool. The harness did.
+
+#### Quiz Explained
+Let's break down both questions and see how the agent workflow operates under the hood!
+
+Question 1: Who executes a tool call generated by the model?
+Answer: The agent harness
+
+An LLM is ultimately just a text generator (a next-token prediction model). It doesn't have an operating system, a network connection, or disk access of its own. It cannot run commands, make HTTP requests, or read files directly.
+
+When an LLM wants to use a tool, it outputs structured data (usually JSON) specifying:
+
+Which tool it wants to call.
+
+What arguments to pass to that tool.
+
+The agent harness (such as OpenCode) is the actual program running on your machine or server. It reads the model's output, recognizes that the model requested a tool call, and runs the corresponding code or system command. Once executed, the harness captures the output.
+
+Question 2: What happens to a tool's result?
+Answer: It becomes context the model uses on the next turn.
+
+Once the agent harness finishes running the tool (for example, reading a file or running a shell command), it takes that result and injects it back into the conversation history as a new message.
+
+It doesn't update the model's weights: fine-tuning or training weights is a separate, computationally heavy process, not something that happens during a regular chat.
+
+The user doesn't need to manually copy and paste anything because the harness handles the round trip automatically.
+
+On the very next turn, the model receives the conversation history containing its original request plus the tool's result. With that new context in mind, it can either answer your question or decide to call another tool!
+
+### L2: Built-in Tools
+OpenCode has some built-in tools that you don't need to install yourself. The most important ones for day-to-day coding are:
+
+read, glob, and grep for gathering context
+
+edit, write, and patch for changing files
+
+shell for running commands
+
+webfetch and websearch for fetching pages and searching online
+
+question for asking you clarifying questions (which displays a custom selector UI)
+
+skill for loading reusable SKILL.md files (we'll cover these later)
+
+A good agent harness makes it seem like the LLM is interacting directly with files and tools on the system, but it's still ultimately just text-in, text-out!
+
+Assignment
+Watch OpenCode use its tools to add a precedence test for Sloperator, meaning mathematical operations happen in the correct order. For example, 2 + 5 * 3 should evaluate to 17, not 21 (multiply first).
+
+Tell OpenCode to find where Sloperator decides that * happens before +, and to add a test in tests/test_precedence.py confirming that multiplication happens before addition.
+
+Watch which tools it uses to find, read, and change the code.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
