@@ -678,3 +678,110 @@ Tell OpenCode to set the "model" field in your opencode.jsonc (which sets a "def
 Review the diff to confirm the default model was set correctly.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+### L2: Model Costs
+Although you might be using DeepSeek V4.1 Flash Free in this course (or another model of your choice), it's not my daily driver for most coding work.
+
+Click to hide video
+
+Every couple of weeks, it feels like a new SOTA (state-of-the-art) model drops. At the time of writing, some representative top-end models are:
+
+Developer	Model	Input Cost (1M Tokens)	Output Cost (1M Tokens)
+OpenAI	gpt-6.3-astra	$8.00	$40.00
+OpenAI	gpt-6.2-sol	$2.00	$10.00
+Anthropic	claude-fable-5-2	$8.00	$40.00
+Anthropic	claude-opus-5-5	$4.00	$20.00
+Google	gemini-4-carbon	$4.00	$20.00
+Prices are in USD per 1 million tokens at standard API rates with uncached input and the base context tier, verified December 11, 2026 against OpenAI, Anthropic, and Google; other providers may charge different rates for the same model.
+
+SOTA models, in addition to being powerful, tend to be expensive and slow(ish).
+
+Input tokens are generally much less expensive than output tokens, and are cached aggressively, further reducing costs. That said, the volume of input tokens when coding tends to be massive, so they can still dominate the overall bill compared to output tokens.
+
+Cheaper Models
+Move down the price curve a bit and you usually also move up the speed curve. A few cheaper models worth knowing about:
+
+Developer	Model ID	Input Cost (1M Tokens)	Output Cost (1M Tokens)
+OpenAI	gpt-6-luna	$0.10	$0.50
+Anthropic	claude-haiku-5-5	$0.10	$0.50
+Google	gemini-3.8-flash	$0.75	$3.75
+MiniMax	MiniMax-M3	$0.30	$1.20
+Claude Haiku 5.5's base pricing applies to prompts up to 100,000 tokens; above that, input costs $0.50 and output costs $2.50 per million tokens.
+
+Google's introductory pricing for Gemini 3.8 Flash lasts through December 31, 2026, then rises to $1.50/$7.50.
+
+MiniMax's standard pricing, verified November 2, 2026, applies to inputs up to 512K tokens; above that, input costs $0.60 and output costs $2.40 per million tokens.
+
+#### Quiz Explained
+Let's break down both questions and why those answers are correct.
+
+Question 1: Token Cost Calculation
+If you're paying $3 per million input tokens, how much would 100,000 input tokens cost without caching?
+
+Pricing is given per 1,000,000 tokens. To find the cost of a smaller amount:
+
+Determine what fraction of 1 million tokens you are using:
+
+100,000
+1,000,000
+=
+1
+10
+=
+0.10
+1,000,000
+100,000
+​
+ = 
+10
+1
+​
+ =0.10
+So 100,000 tokens is exactly 10% of 1 million.
+
+Multiply that fraction by the per-million rate:
+
+0.10
+×
+$
+3.00
+=
+$
+0.30
+0.10×$3.00=$0.30
+Alternatively, you can calculate the cost per single token first:
+
+Cost per token: 
+$
+3.00
+1,000,000
+=
+$
+0.000003
+1,000,000
+$3.00
+​
+ =$0.000003
+
+Cost for 100,000 tokens: 
+100,000
+×
+$
+0.000003
+=
+$
+0.30
+100,000×$0.000003=$0.30
+
+Question 2: Why Input Tokens Dominate Agentic Costs
+Why do input token costs tend to matter more than output token costs, when it comes to agentic coding?
+
+Output tokens are typically several times more expensive than input tokens per unit (for example, $40/1M output vs. $8/1M input). However, coding agents operate by reading and re-reading large amounts of context:
+
+An agent inspecting a codebase must ingest entire files, documentation, previous tool outputs, system prompts, and conversation history.
+
+On every turn of an agent loop, that entire context window (often tens or hundreds of thousands of tokens) is sent as input again.
+
+In contrast, the agent's output on each step is usually relatively short—a shell command, a tool call, or a small code diff.
+
+Because the volume of input tokens dwarfs the volume of output tokens by such a wide margin, input costs usually dominate the total bill despite having a lower rate per token.
