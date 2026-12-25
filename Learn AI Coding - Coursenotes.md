@@ -843,3 +843,66 @@ Which is the most expensive?
 Answer: Training the LLM
 
 Why: Turning raw training data into model weights requires massive amounts of compute power and time, often costing hundreds of millions of dollars upfront for frontier models. By comparison, inference costs (like processing a system prompt or generating 10 million tokens) and downloading an already-trained model are orders of magnitude cheaper.
+
+### L4: Self-Hosting Models
+You don't have to use a provider like OpenCode Console. You can be your own provider by self-hosting an LLM. But running an LLM on your machine is a bit harder than self-hosting most "normal" software. The upside is privacy, control, and no per-token billing. The downside is more setup, weaker models (usually), and hardware constraints.
+
+The biggest practical bottleneck is usually VRAM, your GPU's memory. Model weights have to fit somewhere, and bigger models with large context windows increase memory pressure fast.
+
+You'll hear models described as "X billion parameters." That's a (very) rough indicator of model capacity, but it's not a true quality score. For example, here are two open-weight models:
+
+Model family	Public parameter info
+MiniMax M3	~428B total / 23B active (source)
+Qwen3 Coder	480B total / 35B active (source)
+At 16 bits per parameter, 1 billion total parameters requires about 2 GB of memory... so MiniMax M3's 428 billion parameters would require about 856 GB just to store the weights, before any additional inference overhead.
+
+So you can see why most self-hosters run smaller models, often quantized to use less memory.
+
+Don't treat "VRAM required" as one fixed number. It depends heavily on quantization, context length, batching, and inference engine settings.
+
+Self-Hosting With OpenCode
+In OpenCode, local/self-hosted usage is often done via:
+
+LM Studio
+
+Ollama
+
+llama.cpp / llama-server
+
+The most practical route is usually a dedicated inference server on your local network, likely on a different machine from your dev box. That machine runs the model and exposes an API endpoint through something like LM Studio. Then you point OpenCode at that endpoint:
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "lmstudio": {
+      "settings": {
+        "baseURL": "http://<gpu-host>:1234/v1",
+      },
+    },
+  },
+}
+
+Replacing <gpu-host> with your inference server's hostname or IP address.
+
+#### Interview with Boots
+Boots
+You're working on Sloperator, a public project with no private data. You just swapped a Black Lotus MTG card for a laptop with 16 GB RAM and no dedicated GPU, and you have reliable internet and $20/month to spend.
+Would you use a local model or a hosted provider? Explain the tradeoffs and one change that might reverse your choice.
+
+#### Interview expected response
+I would choose a **hosted provider** because:
+
+- The laptop's 16 GB of RAM and lack of a dedicated GPU limit it to smaller, generally less capable local models.
+- The project is public and contains no sensitive data, so privacy is not a major concern.
+- Reliable internet and a $20 monthly budget make a hosted provider practical.
+
+Self-hosting offers greater privacy, more control, and no per-token billing, but comes with hardware constraints, additional setup, and potentially weaker models.
+
+I would reconsider self-hosting if I had access to a powerful GPU with sufficient VRAM or if the project contained sensitive data, making privacy and control a higher priority.
+
+#### Interview expected response from Boots
+Boots is expecting you to satisfy the acceptance criteria:
+
+The student should point out something along the lines of:
+- Since powerful local models require more resources than they have available, a hosted provider is the only practical choice.
+- However, they might use a local model if they had better hardware and needed to keep their data private.
