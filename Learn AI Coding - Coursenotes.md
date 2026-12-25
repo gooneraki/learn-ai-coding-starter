@@ -401,3 +401,22 @@ A basic cli.json might look like this:
 You often won't interact with this file directly, but OpenCode automatically modifies it when you use commands like /settings.
 
 Don't worry about committing this file. cli.json lives in your global config directory, outside any specific project.
+
+#### Quiz Explained
+Let's break down both questions and why those answers are correct:
+
+Question 1: You should commit your cli.json file in your project repo.
+Answer: False
+
+Location: The cli.json file is stored at ~/.config/opencode/cli.json. That tilde (~) represents your user home directory, which is completely outside any Git repository or project folder you work in.
+
+Personal preferences: This file contains global user interface settings like your preferred color theme, scroll speed, and diff view preferences. These are unique to you and your machine, not properties of a specific codebase.
+
+Project configs vs. CLI configs: Project-level settings belong in files like opencode.jsonc inside the project root, whereas personal tool preferences stay in your global config folder.
+
+Question 2: The cli.json file is human-readable, so you can edit it yourself.
+Answer: True
+
+Format: The file uses standard JSON (.json), which is a plain-text, key-value data format designed specifically to be readable and editable by humans.
+
+Editing: While OpenCode can update it automatically through commands like /settings, you can also open ~/.config/opencode/cli.json in any text editor and adjust keys like "theme" or "scroll" manually whenever you like.
