@@ -589,3 +589,57 @@ Traffic is encrypted before it leaves your device: The data sent between your ph
 Intermediate networks can't see the contents: To Starbucks Wi-Fi, malicious actors on the local network, or even the OpenTunnel relay servers in the middle, the traffic looks like unintelligible gibberish. They can see that data packets are moving, but they cannot read the prompts, responses, or code.
 
 The only requirement is endpoint trust: Since the transit path is cryptographically secured, the security model depends entirely on trusting the two endpoints—specifically the server your agent is running on and your client device. As long as the server itself isn't compromised or malicious, using an untrusted public network does not compromise your session.
+
+### L11: Remote Server
+You can also use a remote computer to run your OpenCode sessions. It doesn't need to be your local machine, it can be a cloud VM, a Raspberry Pi, or any other computer you have access to!
+
+To set up OpenCode on another server, ssh into it and run the following command to start the OpenCode server:
+
+OPENCODE_PASSWORD="<password>" opencode serve --hostname 0.0.0.0 --port 4096
+
+OpenCode prints its listening address, and you can stop the server anytime with Ctrl+C.
+
+Connect to the Remote Server
+Then, to connect to the remote server from your local machine, run:
+
+OPENCODE_PASSWORD="<password>" opencode --server http://<hostname>:4096
+
+Replacing the <password> and the <hostname> with your own, of course.
+
+Then, file access and shell commands run on the host machine with the server user's permissions. Be sure to use an encrypted connection like Tailscale or an SSH tunnel; a password alone still does not encrypt regular HTTP traffic.
+
+You may have heard of OpenClaw, a harness that integrates with messaging apps like Slack and Discord, and which can use OpenCode under the hood via the Agent Client Protocol (ACP). While it's out of scope for this course, I just want to point out how we're using it internally. Here at Boot.dev, we have a read-only OpenClaw agent running 24/7 on a private cloud VM.
+
+This allows me to @BootsAgent in Discord and ask, "How many users signed up yesterday?" or "What's the failure rate for lesson 5.4 of the Python course?" and get a quick answer in a shared team channel!
+
+#### Interview with Boots
+Sloperator is checked out on a remote machine.
+Which commands are used to securely connect your laptop's OpenCode TUI to an agent on the remote machine? Explain where you'd start the server and whose machine and permissions the agent uses.
+
+#### Inteview expected response
+First, SSH into the remote machine, navigate to the Sloperator repository's root directory, and start the OpenCode server:
+
+```
+OPENCODE_PASSWORD="<password>" opencode serve --hostname 0.0.0.0 --port 4096
+```
+
+Then, from your laptop, connect to the remote server:
+
+```
+OPENCODE_PASSWORD="<password>" opencode --server http://<hostname>:4096
+```
+
+The hostname belongs to the remote machine, and both commands use the same password.
+
+The agent runs on the remote machine, accessing its files and executing commands with the server user's permissions.
+
+Since a password alone does not encrypt HTTP traffic, use an encrypted connection such as Tailscale or an SSH tunnel to communicate securely.
+
+#### Interview expected response from Boots
+Boots is expecting you to satisfy the acceptance criteria:
+
+- Run `opencode serve` in the Sloperator project directory on the remote machine to start the host server
+- Run `opencode --server` on the client with the connection details to get a new session connected to the server
+
+The student should also demonstrate a basic understanding of best security practices like not exposing the server
+on the public internet, and using a strong password on a secure network or with an encrypted connection.
