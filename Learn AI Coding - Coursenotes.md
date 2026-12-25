@@ -242,3 +242,46 @@ select DeepSeek V4.1 Flash Free
 Tell OpenCode to run opencode models and confirm that you see a list of <provider>/<model> entries.
 
 Have OpenCode submit the CLI tests from the project root. Again, you can copy-paste the prompt from the test panel.
+
+### L5: The Unix Philosophy
+Coding agents work best in projects aligned with the Unix philosophy: small tools that do one thing well, accept text input, and produce text output.
+
+Fifty years later, text-in, text-out is still the cutting-edge interface for software engineering.
+
+Sci-fi led us to believe AI would be binary-in, binary-out. After all, 1s and 0s are "the native language of computers". Maybe... but they're not the native language of large language models (LLMs) that are trained on cringe Reddit posts and bad GitHub code. LLMs "think" (kinda) the same way humans do.
+
+Agent-friendly projects have:
+
+Robust test suites
+
+Strictly enforced styles, formatting, and (ideally) static typing
+
+Well-organized file structures
+
+Clear and consistent naming conventions
+
+Well-written code and a sane architecture
+
+Vibe-Coding Makes Agent-Hostile Projects
+Ironically, the fastest way to make a project "agent-hostile" is to give a non-technical vibe-coder push access for a few hours. Slop begets slop. The better the project architecture is, the easier it is for an agent to work well. Once slop gets into the repo, agents will happily proliferate those bad patterns until the codebase becomes nearly unmaintainable.
+
+Assignment
+Have OpenCode find Sloperator's development commands and fix its formatting.
+
+Tell OpenCode to inspect the repo and list the commands (but not run any) for:
+
+Running a .slop program
+
+Running tests
+
+Formatting the code
+
+Linting the code
+
+Type-checking the code
+
+Tell OpenCode to use ruff to check the formatting and tell you which file needs to be formatted. Ruff is a Python linter and code formatter, one of the dependencies you installed earlier.
+
+Tell it to fix the formatting with ruff.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
