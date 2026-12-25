@@ -285,3 +285,84 @@ Tell OpenCode to use ruff to check the formatting and tell you which file needs 
 Tell it to fix the formatting with ruff.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+### L6: OpenCode Config
+opencode.jsonc is OpenCode's main runtime config file. It controls things like:
+
+Providers and models
+
+Permissions
+
+Agents
+
+MCP servers
+
+Context management
+
+For example, this config selects the opencode/deepseek-v4.1-flash-free model and forces the agent to ask for permission before ever running git push:
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "permissions": [
+    {
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "ask",
+    },
+  ],
+}
+
+The $schema field gives compatible editors validation and autocomplete features.
+
+And if you didn't know, JSONC is "JSON with Comments" (and trailing commas). Alternatively, you can use opencode.json if convenience change is scary.
+
+Global vs. Project Config
+OpenCode merges configuration from multiple locations. Your personal, global config is stored in your home directory:
+
+~/.config/opencode/opencode.jsonc
+
+Then you can optionally also have a project-level opencode.jsonc in a repo's root for shared project-specific settings. Project values override matching global values, while unrelated settings from both files remain active.
+
+Should You Gitignore the Config?
+Project-level configuration is designed to be checked in. We made it so that you can avoid putting credentials in there. It's for things that you want to apply for your whole team. Any personal settings should go in your global config.
+
+Substitution
+Use {env:VARIABLE} or {file:path} to substitute credentials without committing them. For example:
+
+{
+  "providers": {
+    "anthropic": {
+      "settings": {
+        "apiKey": "{env:ANTHROPIC_API_KEY}",
+      },
+    },
+    "openai": {
+      "settings": {
+        "apiKey": "{file:~/.secrets/openai-key}",
+      },
+    },
+  },
+}
+
+Assignment
+Configure OpenCode to ask for permission before running your bootdev CLI checks.
+
+1. Tell OpenCode to create opencode.jsonc in the Sloperator project root. Have it add this new rule to the end of the permissions array, preserving existing settings and leaving all other permissions unchanged:
+
+- "action": "shell"
+- "resource": "bootdev run *"
+- "effect": "ask"
+
+2. Tell OpenCode to show you the diff. Review it to make sure it matches your expectations.
+
+3. Ask OpenCode to run the lesson. Confirm that it asks for permission before running bootdev run.
+
+4. Choose Allow once, then confirm the checks pass.
+
+Config changes should apply without restarting OpenCode. OpenCode watches its config files and hot reloads them after a file save. This includes agents, commands, skills, MCP servers, and plugins. However, if you need to be sure, use /reload to reload the configuration without restarting OpenCode.
+
+Submit the tests with OpenCode.
+
+You may change the ask requirement to allow after passing this lesson.
+
