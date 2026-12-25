@@ -785,3 +785,61 @@ On every turn of an agent loop, that entire context window (often tens or hundre
 In contrast, the agent's output on each step is usually relatively short—a shell command, a tool call, or a small code diff.
 
 Because the volume of input tokens dwarfs the volume of output tokens by such a wide margin, input costs usually dominate the total bill despite having a lower rate per token.
+
+### L3: Open-Weight Models
+Have another look at this "cheaper models" table using the developers' current API prices:
+
+Developer	Model ID	Input Cost (1M Tokens)	Output Cost (1M Tokens)
+OpenAI	gpt-6-luna	$0.10	$0.50
+Anthropic	claude-haiku-5-5	$0.10	$0.50
+Google	gemini-3.8-flash	$0.75	$3.75
+MiniMax	MiniMax-M3	$0.30	$1.20
+Claude Haiku 5.5's base pricing applies to prompts up to 100,000 tokens; above that, input costs $0.50 and output costs $2.50 per million tokens.
+
+Google's introductory pricing lasts through December 31, 2026, then rises to $1.50 input and $7.50 output per million tokens.
+
+MiniMax's standard pricing applies to inputs up to 512K tokens; above that, input costs $0.60 and output costs $2.40 per million tokens.
+
+The MiniMax-M3 model is open-weight, as is qwen3-coder. That means the numerical parameters, the "weights," are available to download and run.
+
+It's kind of like open-source software... but not quite. The training data and training process can still be private. So, while you can run and fine-tune the model, reproducing it from scratch isn't really possible without the code and data used to train it.
+
+What Are Weights?
+This isn't a course on LLM architecture, but at a high level the process looks like this:
+
+Gather a massive dataset – Reddit posts, GitHub repos, tweets, Wikipedia articles, etc.
+
+Run that text through a training process that adjusts the model's internal parameters, its "weights," to reduce prediction error.
+
+The end result is a giant file full of numbers that encode the patterns the model learned during training.
+
+Then, to use the model, you feed it input text and it generates output based on those learned patterns.
+
+When people talk about "AI costs," they usually mean one of two things:
+
+Training costs: the cost of turning the training data into model weights. This is a massive upfront expense for labs like Anthropic and xAI – sometimes hundreds of millions of dollars for a frontier model.
+
+Inference costs: the cost of using the trained model to generate predictions. This is what you're paying for when you use OpenCode Go or any other provider to code with AI.
+
+For an AI lab to turn a profit, they'd need to charge users enough to cover the costs of running their models (inference) and to recoup development/training costs. So far this has proven quite difficult!
+
+#### Quiz Explained
+Here is why each of those answers is correct:
+
+What are a model's weights?
+
+Answer: The numbers that represent what the model knows
+
+Why: During training, a model processes massive amounts of text and adjusts its internal numerical parameters—its "weights"—to get better at predicting the next token. The final result is a giant file of numbers that encodes all the patterns and knowledge the model learned.
+
+What does it mean for a model to be open-weight?
+
+Answer: Its trained parameters are available to download.
+
+Why: "Open-weight" specifically means the developers have made those trained numerical parameters available for anyone to download, run, and fine-tune. It is different from being fully open-source, because the training data and training code used to create those weights can still be kept private.
+
+Which is the most expensive?
+
+Answer: Training the LLM
+
+Why: Turning raw training data into model weights requires massive amounts of compute power and time, often costing hundreds of millions of dollars upfront for frontier models. By comparison, inference costs (like processing a system prompt or generating 10 million tokens) and downloading an already-trained model are orders of magnitude cheaper.
