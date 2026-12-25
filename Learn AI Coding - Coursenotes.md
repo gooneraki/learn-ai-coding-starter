@@ -538,3 +538,54 @@ Tell the agent to create a new examples/grouping.slop file that prints the resul
 Review the file, then have the agent run it, along with uv run pytest tests/test_examples.py -q. Confirm that the program prints 9 and the tests pass.
 
 In the web UI, tell OpenCode to run and submit the CLI tests from the project root.
+
+### L10: Mobile Usage
+One of the best parts of AI coding is that it makes remote coding way more accessible, even on your phone.
+
+Before agents, if I wasn't at my personal computer, I just didn't code – it was too painful. Now, if my agent finishes a task while I'm AFK, I check the output on my phone and send the next prompt immediately. I'm not as productive as I am at my computer, but it's nice to be able to keep up momentum.
+
+Some of us find this vaguely dystopian, but we may as well embrace the future.
+
+The architecture for mobile use is simple:
+
+Your agent runs on your local computer
+
+The GUI (chat interface) runs on your phone
+
+They connect through an (optionally self-hosted) OpenTunnel connection
+
+Connections through OpenTunnel are end-to-end encrypted. If you really want control of the connection, you can even self-host OpenTunnel on your own server, though that takes more setup, of course.
+
+Assignment
+Let's get you coding from your toilet.
+
+Create an OpenTunnel connection in a new terminal (this can take a minute or two to create):
+
+opencode pair --remote
+
+Try scanning the QR code with your phone. You may need to enable scanning in your phone settings.
+
+OpenCode's mobile Connect to a server screen: a pairing link field, Connect and Scan QR code buttons, and a note to run opencode pair on the server's computer.
+
+It should contain a link that looks like https://...opentunnel.xyz/auth/connect/.... If your phone displays JSON or says "The app was not found on your device", you will have to manually copy the URL.
+
+Scan the QR code again to log in if needed.
+
+Start a new session on your computer, ask "What's the meaning of life?"
+
+On your phone, open that same session, and ask a follow-up, "When did it change from 42 to 6-7?"
+
+Notice that your terminal mirrors your phone's session, and vice versa! When you're done, turn off remote pairing:
+
+opencode service set remote false
+
+#### Quiz Explained
+Public Wi-Fi networks (like at Starbucks) are generally untrusted because anyone else on the same local network could potentially inspect unencrypted traffic passing through the air or the router.
+
+However, OpenTunnel uses end-to-end encryption (E2EE):
+
+Traffic is encrypted before it leaves your device: The data sent between your phone and your computer (the server running the agent) is encrypted with keys that only those two endpoints hold.
+
+Intermediate networks can't see the contents: To Starbucks Wi-Fi, malicious actors on the local network, or even the OpenTunnel relay servers in the middle, the traffic looks like unintelligible gibberish. They can see that data packets are moving, but they cannot read the prompts, responses, or code.
+
+The only requirement is endpoint trust: Since the transit path is cryptographically secured, the security model depends entirely on trusting the two endpoints—specifically the server your agent is running on and your client device. As long as the server itself isn't compromised or malicious, using an untrusted public network does not compromise your session.
