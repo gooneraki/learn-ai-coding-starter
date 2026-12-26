@@ -1175,3 +1175,129 @@ Assignment
 Tell OpenCode to find and fix the typo in unexpected charcter in Sloperator's error messages. Watch which tool it uses to locate the text.
 
 Then tell OpenCode to run and submit the CLI tests from the project root.
+
+### L4: Custom Tools
+Plugins can register custom tools when OpenCode's built-in tools can't handle a specific job.
+
+Once a custom tool is set up, it participates in the same tool system as the built-ins.
+
+When Should You Make a Tool?
+Custom tools are useful for specialized actions the agent performs repeatedly:
+
+Querying an internal database safely
+
+Calling a project-specific API
+
+Wrapping a complicated script behind a simpler interface
+
+Looking up metadata from a system the repo depends on
+
+The main benefit is a clean, task-specific interface instead of forcing the agent to reinvent the same script every time it needs that action.
+
+Every OpenCode custom tool comes from a plugin. Defining a new tool for a project/repo just means adding a small plugin file under .opencode/plugins/.
+
+#### Quiz Explained
+The core reason this is the best answer comes down to efficiency and predictability.
+
+When an agent needs to do something specialized—like querying an internal database or calling a bespoke project API—it could theoretically try to write and run a shell script on the fly every single time. However, that approach has major drawbacks:
+
+Reinventing the wheel: Writing custom scripts from scratch for each interaction burns tokens and introduces opportunities for syntax or runtime errors.
+
+Inconsistent parameters: Without a defined tool schema, the agent might guess arguments or format commands differently each time.
+
+By creating a custom tool, you define:
+
+A consistent interface: Exactly what parameters the tool accepts and what output it returns.
+
+Repeatability: A reliable, tested wrapper the agent can call over and over whenever that specialized task arises.
+
+Looking at why the other options don't fit:
+
+A one-off command: If an action only happens once, building and registering a dedicated plugin tool is overkill; the agent can simply run a bash command.
+
+A reusable checklist: Checklists guide instructions or steps (often better suited for system prompts, rules, or documentation), not executable functionality.
+
+A larger context window: Custom tools don't change the model's architectural context limits.
+
+### L5: Create a Custom Tool
+Like other OpenCode config, tools (and the plugins that define them) can be project-specific or apply to all your personal projects:
+
+Project-specific tools go in .opencode/plugins/ in the repo. Assuming you allow that folder to be tracked, the tools will also be shared among collaborators.
+
+Personal tools go in ~/.config/opencode/plugins/ for use across many projects.
+
+Plugins Are TypeScript
+OpenCode loads TypeScript and JavaScript plugins directly, but we recommend using TypeScript so that Plugin.define() has nice type information.
+
+Now, local plugin dependencies are not installed automatically. Plugin.define() needs to have @opencode/plugin listed in a package.json, for example:
+
+mkdir -p .opencode
+cd .opencode
+bun add @opencode/plugin@2.0.3
+
+With that dependency available, you create a plugin file and register the tool with ctx.tool.transform(). For example:
+
+import { Plugin } from "@opencode/plugin";
+
+export default Plugin.define({
+  id: "applymaxxing.database-tool",
+  setup: async (ctx) => {
+    await ctx.tool.transform((tools) => {
+      tools.add({
+        name: "database",
+        description: "Query the project database",
+        input: {
+          type: "object",
+          properties: {
+            query: { type: "string" },
+          },
+          required: ["query"],
+          additionalProperties: false,
+        },
+        options: { codemode: false },
+        execute: async (input) => {
+          const { query } = input as { query: string };
+          return { content: `Executed query: ${query}` };
+        },
+      });
+    });
+  },
+});
+
+If that file lives at .opencode/plugins/database.ts, OpenCode discovers the plugin automatically and registers the database tool. The id names the plugin, and the name of the tool is what OpenCode exposes to the model.
+
+Tool Definitions
+Each tool needs a name, description, JSON-compatible input schema, and execute function. It can also declare an output schema. If you omit that schema, you'll need to return model-visible content (plain text) as the example does.
+
+The optional second argument to execute contains session metadata like sessionID, agent, and messageID, plus a progress function for reporting status.
+
+By default, custom tools use Code Mode, meaning the model writes JavaScript that calls tools, and OpenCode runs it through the execute tool. This lets the model combine tool calls and process their results in code.
+
+That said, this example sets options: { codemode: false } so the model will call database directly, just to show that you can.
+
+Tool names are normalized, so duplicate names can collide. Give your tool a specific name instead of trying to replace a built-in... unless you really want to override one.
+
+Assignment
+Give OpenCode a tool for running SlopLang programs.
+
+Install Bun, the JavaScript/TypeScript runtime and package manager, if you don't already have it (or tell your agent to). On Linux, you may need to install unzip first.
+
+curl -fsSL https://bun.com/install | bash
+
+Exit OpenCode and reopen it from the project root in a new terminal. Confirm bun --version works.
+
+Create the .opencode directory in the project root.
+
+Tell OpenCode to install @opencode/plugin@2.0.3 in .opencode/ with bun. Also have it add node_modules/ to the project's .gitignore so installed dependencies stay out of version control.
+
+Tell OpenCode to create a plugin, .opencode/plugins/run-slop.ts, using the example above for structure:
+
+The plugin should define a run_slop tool, which accepts a file path and runs it with Sloperator, returning stdout, stderr, and exitCode as JSON output.
+
+Ensure codemode is set to false so the agent calls the tool directly.
+
+Have the tool run Sloperator with uv run --no-active from the project root, to avoid issues with the virtual environment path.
+
+Tell OpenCode to use the new run_slop tool on examples/hello.slop. If the tool isn't available, you may need to use the /reload command or restart OpenCode. Confirm that it calls the tool and reports hello, slop.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
