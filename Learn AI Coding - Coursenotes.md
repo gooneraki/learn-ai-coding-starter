@@ -1559,3 +1559,37 @@ Give it any of the above requirements it didn't ask about before agreeing on a p
 In the same conversation, use Shift+Tab to switch back to Build and tell it to implement the plan.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+### L3: Canceling
+One of the easiest ways to make @sama a lot of money waste tokens with coding agents is to let a bad loop continue for too long.
+
+If you're watching your agent work (and let's be frank, most of the time you actually shouldn't be), you'll see the tools it's calling, the changes it's making, and the reasoning it's producing in real time. If something looks off, press Esc twice to cancel the loop.
+
+Just correct the bad behavior with a new prompt and try again. Canceling preserves the conversation context and doesn't undo changes already made.
+
+After I fire off a prompt I usually tab away to work on something else (that's one of the main productivity boosts of using an agent). That said, sometimes I hang around for about 10 seconds, especially if it's a particularly large task, just to make sure things got off to a good start.
+
+Adding a Cancel Condition
+Another big-brain strat is to bake a "cancel condition" directly into your prompt. This is super useful if the start of the task is "research" and the next step is "implement". If the research comes back with less than optimal results, you want the agent to stop and ask you what to do next, rather than blindly implement a bad plan. For example:
+
+If you can't find an API endpoint that matches the functionality we need, pause and ask me what to do next.
+
+### L4: Steering
+Now, sometimes you fire off a prompt and immediately realize you forgot to mention something important.
+
+You could press Esc twice to cancel the run, then send a new prompt. Instead, just steer it: type the new prompt and press Enter while the agent is still running.
+
+A steering message gets picked up at the next step boundary (usually as soon as the tool calls it's running finish). The agent then keeps going on the same task with your new information in context.
+
+A steering message should have a grey left border to indicate the agent hasn't read it yet (unless you've changed OpenCode's theme):
+
+OpenCode's prompt input holding the steering message do NOT push to main!, with a grey bar down its left edge marking it as not yet read.
+
+Assignment
+Steer OpenCode while it adds a syntax-check mode to Sloperator.
+
+Tell OpenCode to add a --validate flag to Sloperator to check a file's syntax without executing it.
+
+While it's working, send a steering message with Enter: tell OpenCode to use a --check flag instead.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
