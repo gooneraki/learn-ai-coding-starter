@@ -1422,3 +1422,79 @@ The other choices are wrong for different reasons:
 "The AI will always escape confinement": This overstates the risk. Good isolation makes escape hard, and the real danger is usually a mount or credential you chose to share.
 
 The main lesson is to decide what the sandbox can access before you run anything. Mount only the project files it needs, and avoid write access unless the task requires it.
+
+## CH4: Prompting
+### L1: Prompting
+Ever heard the term "prompt engineering"? There were a few months in 2025 when the talking heads were saying things like:
+
+Don't be a software engineer, be a prompt engineer.
+
+As it turns out, being a good "prompt engineer" is just being a good software engineer that follows a few best practices when working with agents.
+
+Click to hide video
+
+What Doesn't Make a Good Prompt?
+Unsurprisingly, shouting:
+
+YOU ARE A 10X SENIOR ENGINEER AT META. DESIGN MY APP LIKE THE BABY OF JOHN CARMACK AND LINUS TORVALDS WOULD.
+
+is not an effective prompting tactic.
+
+What Makes a Good Prompt?
+Be specific (you need strong technical skills to be able to do this)
+
+Define constraints
+
+Add meaningful context
+
+Describe edge cases
+
+Provide validation instructions
+
+Your agent is exceptionally good at:
+
+Applying code changes quickly
+
+Spotting patterns and searching for code related to the task
+
+Ensuring tests, linters, and formatters pass
+
+Your agent does not:
+
+Understand your customers or business goals inherently
+
+Have full context of the history or future plans for the project
+
+Have a complete understanding of any architecture that lives outside the repo
+
+Know how the running system behaves (unless you've provided logs or other context, which is a good idea)
+
+Care nearly as much as you do about keeping the "lines of code" count sane
+
+Have taste
+
+Assignment
+Sloperator's \t escape is broken: it produces the letter t instead of a tab character.
+
+See it for yourself. Create a new examples/tab.slop:
+
+— Does the tab escape work?
+hallucinate(“name\tscore”)✨
+
+Run it:
+
+uv run sloperator.py examples/tab.slop
+
+You'll get nametscore, when you should get name and score with a tab between them!
+
+Write a prompt that gets OpenCode to fix the escape. Use the checklist above:
+
+Point it at the right code.
+
+Constrain what it's allowed to change.
+
+Give it a way to prove the fix worked.
+
+Run examples/tab.slop again and confirm you get a real tab.
+
+Tell OpenCode to run and submit the CLI tests from the project root.

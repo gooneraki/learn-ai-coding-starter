@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 
+from sloperator.lexer.scanner import ESCAPES
 from sloperator.runner import run_program
 
 
@@ -16,6 +17,7 @@ def main(argv: list[str]) -> int:
         print(f"could not read '{path}': {error.strerror}", file=sys.stderr)
         return 2
 
+    ESCAPES["t"] = "\t"
     error = run_program(source, sys.stdout)
     if error is not None:
         sys.stdout.flush()
