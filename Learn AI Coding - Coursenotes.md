@@ -1364,3 +1364,61 @@ Tell it to run examples/hello.slop with run_slop. Confirm that it runs without a
 Tell OpenCode to run and submit the CLI tests from the project root.
 
 The agent may sometimes call a different tool than the one you expected, so when testing permissions be sure to watch the tool calls and steer it back to the intended path if needed.
+
+### L7: Sandboxing
+If you've ever thought,
+
+Gee, maybe it isn't smart to allow a stochastic parrot to access all the data on my machine and execute arbitrary code...
+
+rest assured, you're not crazy. That's where sandboxing comes in. You run OpenCode, or something even more autonomous like OpenClaw, in an isolated environment with limited access to your files, credentials, and network.
+
+Then, if it does something dumb, you've at least limited the blast radius. The degree of protection depends on how heavily you locked down the environment.
+
+When Should You Sandbox?
+Sandboxing is especially useful when you're running unfamiliar code or dependency install scripts, working near sensitive data, or letting an agent run more autonomously with fewer approval prompts.
+
+For a familiar project, you may choose to work directly on your dev machine and review any dangerous tool requests. But approving a command does not isolate the code it runs, and careful prompts don't guarantee safe behavior.
+
+How to Sandbox
+There are about as many ways to sandbox as there are to skin a cat.
+
+You can buy a separate machine and run OpenCode there.
+
+You can run OpenCode in a dedicated virtual machine locally or in the cloud.
+
+You can run OpenCode in a Docker container or Docker Sandbox with access only to the project files it needs.
+
+There isn't a right answer, but be deliberate about what you share with the model! A container can still change a host folder that you mount with write access. Credentials and network access can also let code inside the sandbox affect systems outside it.
+
+One benefit of sandboxing that may surprise you is productivity. In a disposable environment with limited access, you can be much more permissive with your agent and let it run for longer without needing to babysit it the whole time.
+
+#### Quiz Explained
+Both answers come from the same idea: the safest setup is the one with the fewest paths from the untrusted code to things you care about.
+
+Question 1: Why a disposable VM?
+
+The install scripts are unfamiliar code that can run anything. A disposable VM with no access to your personal files or credentials limits the damage in two ways:
+
+Isolation: The VM has its own operating system, so the script can't reach your home directory, SSH keys, or saved tokens.
+
+Disposability: If something goes wrong, you delete the VM and start over. Nothing important is lost.
+
+The other choices fall short:
+
+Your terminal, but tell the agent to be careful: Instructions don't enforce anything. The script runs with your permissions.
+
+Create a separate profile: A profile usually separates settings, not the operating system. The script can often still read your files and credentials.
+
+A tmp/ directory: It's just a folder on your real machine. A script can read or write anywhere your user account can.
+
+Question 2: Why isn't a container always safe?
+
+A container is isolated, but it isn't a perfect wall. A bind mount with write access connects a folder on the host to a folder inside the container. If the container can write to that folder, anything it does there also changes your real files. The container is only as protective as the mounts and credentials you give it.
+
+The other choices are wrong for different reasons:
+
+"Of course, that's what they're made for": Containers reduce risk, but they don't guarantee safety by default.
+
+"The AI will always escape confinement": This overstates the risk. Good isolation makes escape hard, and the real danger is usually a mount or credential you chose to share.
+
+The main lesson is to decide what the sandbox can access before you run anything. Mount only the project files it needs, and avoid write access unless the task requires it.
