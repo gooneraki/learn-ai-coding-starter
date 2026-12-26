@@ -8,6 +8,14 @@ def types(source: str) -> list[TokenType]:
     return [token.type for token in tokenize(source)]
 
 
+def test_loadbearing_keyword():
+    assert types("loadbearing loadbearing_count") == [
+        TokenType.LOADBEARING,
+        TokenType.IDENTIFIER,
+        TokenType.EOF,
+    ]
+
+
 def test_keywords_operators_and_emoji():
     assert types("slop x = ✅ && !❌✨") == [
         TokenType.SLOP,

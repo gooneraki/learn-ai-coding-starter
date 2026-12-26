@@ -29,6 +29,11 @@ def only_expression(source: str):
     return statement.expression
 
 
+def test_loadbearing_declaration_is_immutable():
+    (declaration,) = parse_source("loadbearing LIMIT = 100✨")
+    assert isinstance(declaration, VarDecl) and not declaration.mutable
+
+
 def test_same_precedence_is_left_associative():
     expr = only_expression("10 - 3 - 2✨")
     assert isinstance(expr, Binary)

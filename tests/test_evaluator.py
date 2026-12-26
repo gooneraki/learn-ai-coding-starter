@@ -15,6 +15,23 @@ def fails(source: str) -> str:
     return result.stderr.rstrip("\n")
 
 
+def test_loadbearing_and_slop_shadow_each_other():
+    source = """
+    loadbearing limit = 100✨
+    slop score = 1✨
+    vibe ✅ {
+        slop limit = 2✨
+        limit = limit + 1✨
+        loadbearing score = limit + 1✨
+        hallucinate(score)✨
+    }
+    score = score + 1✨
+    hallucinate(score)✨
+    hallucinate(limit)✨
+    """
+    assert run(source) == "4\n2\n100\n"
+
+
 @pytest.mark.parametrize(
     ("expression", "expected"),
     [
