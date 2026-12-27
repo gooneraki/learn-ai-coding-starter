@@ -2108,3 +2108,59 @@ Tell OpenCode to append a project permission rule denying the explore resource f
 Tell the primary Build agent to delegate a lexer search to explore, rather than invoking it yourself with @explore. Confirm that it cannot launch the child agent.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+## CH6: Context
+### L1: What Is Context?
+Context is all the information your AI model can "see" when it's generating a response. A "context window" is the limit on how much of that information the model can work with at once.
+
+Click to hide video
+
+Giving an agent the ability to read files, connect to a database, or call an API does not automatically put that data in the model's context. The agent needs to fetch it first. When the model is generating text, it uses the tokens in context to predict the next token, then repeats the process with the new token included.
+
+AI inference pipeline. Input tokens, also called context, prompt, or request, enter the AI Model carrying 'what is 4 + 2', and the model emits output tokens, also called completion, generation, or response, reading 'no problem! the answer is 6'.
+
+What makes AI feel more sophisticated is that all the tool-calling, file-reading, etc. injects more information into context – often managed automatically by agents – before the model generates its final response to a prompt.
+
+Why Not Just Say "Prompt"?
+The prompt that you enter is only part of the context, and with coding, usually a very small part. Context can include:
+
+System prompts
+
+Previous messages
+
+Reasoning tokens
+
+Tool calls and their results
+
+Your prompt (latest user message)
+
+A context window of 1 million tokens can hold roughly 750,000 words of English text, or about 1.5x the length of the entire Lord of the Rings trilogy. That's much more than you'd ever write into a prompt by hand, but not so much when you're trying to shove your entire codebase, documentation, and session history into the model's context.
+
+### Quiz Explained
+Let's break down both questions to see why these are the answers!
+
+Question 1: Which is NOT automatically part of a model's context?
+Answer: One of your personal GitHub repos
+
+Why:
+Context is strictly the data currently provided directly to the model in the request tokens—what it can "see" right at this moment.
+
+Your latest prompt is always part of the context, because that's the message sent to the model to trigger a response.
+
+A tool result sent back to the model becomes part of the context once an agent or system runs a tool and injects the output back into the conversation history.
+
+Your personal GitHub repo, however, sits on GitHub's servers. Even if an agent has permission or access to fetch from GitHub, the code does not magically exist inside the model's context window until something explicitly reads it and sends the text into the context.
+
+Question 2: A model starts with your entire codebase in its context if it has read permission.
+Answer: False
+
+Why:
+Permission is not the same as presence.
+
+Having "read permission" just means the agent is authorized to inspect files when requested. If every file in your entire codebase were automatically loaded into context from the start:
+
+You would quickly blow past the model's context window limits on any reasonably sized project.
+
+It would cost a massive amount in tokens and latency for every single prompt.
+
+Instead, an agent only reads and pulls specific files into context when instructed or when a tool fetches them.
