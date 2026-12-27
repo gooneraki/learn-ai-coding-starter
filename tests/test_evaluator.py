@@ -15,6 +15,15 @@ def fails(source: str) -> str:
     return result.stderr.rstrip("\n")
 
 
+def test_hallucinate_without_arguments_prints_a_blank_line():
+    assert run("hallucinate()✨") == "\n"
+
+
+def test_hallucinate_separates_values_with_spaces_and_returns_nil():
+    source = "hallucinate(hallucinate(“score”, 2 + 3, ✅, ❌, hallucinate))✨"
+    assert run(source) == "score 5 ✅ ❌ <clanker hallucinate>\nnil\n"
+
+
 def test_loadbearing_and_slop_shadow_each_other():
     source = """
     loadbearing limit = 100✨
