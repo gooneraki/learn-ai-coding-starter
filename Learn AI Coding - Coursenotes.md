@@ -1866,3 +1866,68 @@ Answer: No, the default agent works for most things.
 Primary built-in agents (like OpenCode's "Build" agent) come equipped with general-purpose tools to read, write, edit, and run code. For the vast majority of day-to-day coding tasks—such as implementing a function, debugging an error, or writing tests—the general assistant handles the job well without special constraints.
 
 Specialized agents are generally reserved for specific workflows where you want tightly constrained behavior, such as a read-only code reviewer or a planning agent that shouldn't touch files directly.
+
+### L2: Temperature
+Prompting matters, but model settings can matter too. If your agent acts too chaotic, too verbose, or too eager to wander off into weird ideas, the prompt itself might not be the problem.
+
+Nearly all LLM providers support settings that control the model's behavior outside the prompt itself. One of the most common is "temperature."
+
+Lower temperature (closer to 0.0) means:
+
+More focused responses
+
+Less randomness
+
+Higher temperature (closer to 1.0) means:
+
+More variety and "creativity" (scare quotes intended)
+
+Less control over the output
+
+There are some developers who get really deep into knob-turning, which is why we expose these config options for them. But personally I don't really mess with temperature at all when coding.
+
+Don't Overtune
+I know you think you've graduated from "Software Engineer" to "AI Engineer," but spending hours tweaking temperature is not time well spent, especially when the next model update might completely change your favorite settings.
+
+So, use the defaults unless you have a clear problem that's best addressed by changing temperature.
+
+Set temperature on the provider, model, or variant. DeepSeek ignores temperature in thinking mode, so this model-level override for DeepSeek V4.1 Flash Free also disables thinking:
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "opencode": {
+      "models": {
+        "deepseek-v4.1-flash-free": {
+          "body": {
+            "reasoning_effort": "none",
+            "temperature": 0.1,
+          },
+        },
+      },
+    },
+  },
+}
+
+These request fields depend on the provider, not every provider supports every setting.
+
+Assignment
+Compare Sloperator slogans at two temperatures.
+
+If your normal preferred model does not allow temperature configuration, use one that does (like opencode/deepseek-v4.1-flash-free) instead.
+
+Tell OpenCode to update the model field in opencode.jsonc if needed; that needs to be set to a model that supports temperature.
+
+Tell OpenCode to set your model's model-level body.temperature to 0.9 in opencode.jsonc, using the example above.
+
+If you're using DeepSeek, also set body.reasoning_effort to "none" for this exercise.
+
+Start a new OpenCode session, then ask the model to brainstorm five Sloperator slogans, and save them in SLOGANS.md.
+
+Have the agent lower the model's temperature value to 0.1.
+
+Start yet another session, then ask for five more slogans, and save them in SLOGANS.md as well. Compare the responses.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
+
+After submitting, go back to your preferred model and default temperature. Also remove the body.reasoning_effort override, if you added it.
