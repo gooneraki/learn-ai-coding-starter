@@ -2404,3 +2404,29 @@ Correct Answer: Specific details can be omitted or "lost" in the summary.
 Because compaction is a lossy process—relying on the model to summarize—fine-grained details (such as a specific line of code discussed ten prompts ago, exact error messages, or subtle edge-case requirements) can be left out of the summary.
 
 It does not touch your repository's Git history or uncommitted local files; it only alters what the AI remembers in its active prompt history.
+
+### L9: Configure Compaction
+
+You can configure compaction settings in opencode.jsonc:
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "compaction": {
+    "auto": true,
+    "keep": {
+      "tokens": 10000,
+    },
+    "buffer": 20000,
+  },
+}
+
+auto: whether to compact automatically near context limits. It defaults to true, and usually you want it to stay that way.
+
+keep.tokens: the approximate number of tokens of recent context that OpenCode tries to preserve (in addition to the summary).
+
+buffer: the safety margin below the model's limit, specified in tokens or context window percent. Increasing it can trigger compaction earlier.
+
+Assignment
+Tell OpenCode to enable automatic compaction with keep.tokens set to 10000 and buffer set to 20000 in opencode.jsonc.
+
+Then tell OpenCode to run and submit the CLI tests from the project root.

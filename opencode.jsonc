@@ -1,6 +1,11 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "openai/gpt-6.3-astra-fast",
+  "compaction": {
+    "auto": true,
+    "keep": { "tokens": 10000 },
+    "buffer": 20000
+  },
   "watcher": {
     "ignore": ["logs/**"]
   },
