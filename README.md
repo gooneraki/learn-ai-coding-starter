@@ -10,6 +10,14 @@ Files use the `.slop` extension and run with:
 uv run sloperator.py path/to/program.slop
 ```
 
+To check syntax without running the program:
+
+```bash
+uv run sloperator.py --check path/to/program.slop
+```
+
+Validation exits silently with status `0` on success. Lexical and syntax errors go to stderr with status `1`. Invalid arguments and file read errors return `2`. Validation skips runtime checks.
+
 ### Example
 
 ```slop
