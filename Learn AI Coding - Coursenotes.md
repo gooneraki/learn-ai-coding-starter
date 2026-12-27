@@ -1685,3 +1685,141 @@ While it's working, type another prompt: "Then run the error message tests and R
 Watch the follow-up get handled after the fix instead of during it.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+### L7: Prompt Examples
+Prompting isn't a dark art. I'd take a technical domain expert who understands their customer over someone with a "Prompting for Dummies" cheatsheet any day.
+
+It's easy to learn to write better prompts. It's hard to learn to code and understand your customers' needs. That said, there are some basic rules to be aware of. Some providers even have guides on writing better prompts:
+
+OpenAI's Prompt Guidance
+
+Anthropic's Prompt Best Practices
+
+Google's Prompt Design Strategies
+
+But you're here for our opinions, so here are a few more examples of good and bad prompts.
+
+The following examples are of a software developer using AI to write code for a hypothetical online shopping site, like Amazon.com.
+
+Clarify Scope
+Worse:
+
+Customer reviews aren't displaying large enough to be easily read; increase the font size.
+
+Better:
+
+Customer reviews on the product checkout page are hard to read; increase the font size of those reviews only.
+
+Without a clear understanding of where and how much to update, the agent may choose to update a single file, or every related function across the codebase.
+
+Provide Implementation Constraints
+Worse:
+
+Customer reviews on the product checkout page are hard to read; increase the font size of those reviews only.
+
+Better:
+
+Customer reviews on the product checkout page are hard to read; increase the font size of those reviews only. If the function is shared, allow configurable font size via parameters.
+
+AI agents will often over-abstract or under-abstract aggressively, either by creating parameters that are never actually used, or on the contrary, reconstructing entirely new implementations that could have just been a new parameter.
+
+AI can't produce good code without you.
+
+Point the AI to Existing Patterns
+Worse:
+
+The checkout page currently always shows the price in US dollars. It should localize the price to the user's currency.
+
+Better:
+
+The checkout page currently always shows the price in US dollars. It should localize the price to the user's currency. Take a look at the gift-code page, which already implements this pattern.
+
+The model REALLY wants to solve the problem, and it won't always scan your entire codebase perfectly to find existing patterns, especially if they're not easily found via a keyword-based regex. Tell it where to look if you already know the place.
+
+Break Massive Tasks Into Smaller Steps
+Worse:
+
+Build me a new checkout experience from scratch using Stripe.
+
+Better:
+
+Build a new checkout page component on the frontend, using mock data for now.
+
+Then work with the agent to get the UI the way you want it...
+
+Add the backend endpoints necessary for the checkout page to function, and update the frontend accordingly to use them.
+
+Then work with the agent to hook up the backend logic...
+
+This one depends on how much planning you've done. If you wrote a detailed architecture prompt or had a long Plan session already, you can try to one-shot bigger tasks. It's higher-risk, higher-reward. If you step away and let the model cook, there's a good chance it goes off the rails early in a way that was entirely preventable.
+
+#### Interview with Boots
+Boots
+Your shopping site has a "customers also bought" carousel on the product page. It's slow because it fetches every product in the category, and the cart page already solved this exact problem with a paginated endpoint.
+A teammate, Allan, handed their agent this prompt, to lackluster results:
+
+carousel is slow fix it now you dingus
+
+Rewrite the prompt into something you'd use, and explain what you changed and why.
+
+#### Interview expected solution by Boots 
+Boots is expecting you to satisfy the acceptance criteria:
+
+Accept if the rewritten prompt hits at least two of these, or provides a clear alternative that's still
+an obvious improvement:
+
+- **Scope:** the carousel on the product page, not site-wide performance.
+- **Existing pattern:** reuse the cart page's paginated endpoint instead of inventing a new approach.
+- **Constraint:** a limit on how far the change can reach, like leaving the shared data layer alone.
+- **Validation:** a way to confirm it worked, like a test or a before-and-after measurement.
+
+If it hits fewer than two, don't reject it outright. Nudge the student toward what's missing
+and let them try again. Only reject if they ignore the best practices from this lesson entirely.
+
+### L8: Speech to Text
+Often, you already have the context your agent needs in your head, but typing it out is a huge pain in the butt.
+
+Using speech-to-text (STT) to do brain dumps is probably the highest-impact/lowest-effort improvement you can make to your prompting.
+
+Agents Summarize Well
+You don't need to polish a spoken prompt as you would a PR description meant for a human. Agents have no problem understanding messy wording and corrections like "Um, actually, forget that, do this other thing," but what helps is the extra context you provide, not the additional words themselves.
+
+A typed prompt might look like this:
+
+Fix the checkout bug where discounts don't apply correctly.
+
+Whereas a spoken prompt will look more like this:
+
+Fix the checkout bug where discounts don't apply correctly. I think it only happens when the user has both a promo code and store credit. The old checkout flow handled this in applyCredits, but the new flow moved discount logic into the payment step. Please compare those paths before changing anything, and don't rewrite the whole checkout pipeline unless you find a real reason. Oh, and I think Dan made a PR about this 5 or 6 days ago; you can probably find that commit on the main branch.
+
+That second prompt is messier, but it's much more useful to an agent.
+
+For agent prompts, voice should be your default input method.
+
+Which Tool to Use?
+Some agent harnesses have STT built in, but honestly, we prefer to use a dedicated tool that will work the same way across your entire machine. After all, you might want to use it for tasks other than prompting in OpenCode.
+
+Handy is a good default speech-to-text tool that works on Linux, macOS, and Windows. I've configured it so that:
+
+I move my cursor into the text input I'm working with (like OpenCode's prompt field).
+
+On my Mac, I hold down Ctrl+Alt+Cmd to start recording (it's a psychotic key combo, I know... but hey, it doesn't conflict with anything).
+
+I speak my prompt.
+
+I release Ctrl+Alt+Cmd, and the words are ~instantly pasted into the focused text input (it's wild how fast it is).
+
+Hex is another solid option for Apple silicon, with Windows and Linux builds in beta.
+
+My favorite thing about these speech-to-text tools is that they use local models. The recordings of your voice never leave your machine.
+
+Assignment
+Use your voice to give OpenCode a real task.
+
+Set up Handy or another dictation tool if you don't already have one.
+
+Dictate a prompt telling OpenCode to create a new examples/countdown.slop file. It should contain SlopLang code that prints 3, 2, and 1 on separate lines, then prints liftoff. Review the transcription before sending it.
+
+Have OpenCode run the new example code and check its output.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
