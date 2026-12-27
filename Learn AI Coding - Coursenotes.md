@@ -2027,3 +2027,40 @@ Some models don't always work with OpenCode's max steps configuration. If that's
 Switch back to Build.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+### L5: Subagents
+Subagents are specialized agents that your primary agent can spin off concurrently to tackle narrower jobs. OpenCode ships with two built-in subagents:
+
+general: a general-purpose worker that can research and execute multi-step tasks
+
+explore: a fast, read-only worker for codebase and web exploration
+
+Why Bother?
+The big advantage is isolation.
+
+When a primary agent invokes a subagent, that work happens in a child session instead of cluttering the context of the parent session with every search, command, and intermediate thought.
+
+Subagents can also be cost-efficient because the isolated session can use a different model. For example, you might want your explore subagent to use a small, cheap model for searching around the codebase, then summarize its findings and inject them back into the parent session for your expensive model to analyze.
+
+They can also be faster because subagents can run in parallel. When it launches a subagent in the background, your primary agent can keep working and receive the result when it's ready. Foreground calls wait for the subagent to finish.
+
+How to Use Subagents
+Subagents are mostly called autonomously by your primary agent, just like any other tool. However, you can also invoke them manually with the @ symbol:
+
+@explore go find all the files related to authentication and summarize their contents for me
+
+I never call subagents explicitly (though my primary agent uses them invisibly, of course). Your mileage may vary.
+
+Assignment
+Have a subagent find a gap in Sloperator's lexer test coverage.
+
+Tell the primary Build agent to delegate a search to explore for a LexicalError missing a regression test.
+
+Inspect the child session's work and its summary. (You can click the subagent's name in the session to see its work. It's collapsed by default.)
+
+Tell the primary Build agent to create tests/test_lexer_regression.py and add a test for the untested error.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
+
+Tip
+The missing test is for tokenizing @. The lexer already raises LexicalError with the message unexpected character '@'.
