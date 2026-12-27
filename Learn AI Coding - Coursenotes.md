@@ -1931,3 +1931,64 @@ Start yet another session, then ask for five more slogans, and save them in SLOG
 Tell OpenCode to run and submit the CLI tests from the project root.
 
 After submitting, go back to your preferred model and default temperature. Also remove the body.reasoning_effort override, if you added it.
+
+### L3: Custom Agents
+A custom agent can be defined easily with a Markdown file. And OpenCode watches for changes in its config directories, so if you update an agent's settings, it will normally reload without a restart.
+
+Put the file in one of these locations:
+
+.opencode/agents/ for a project-specific agent
+
+~/.config/opencode/agents/ for a global agent
+
+For example, a file at .opencode/agents/review.md creates a review agent in the current project:
+
+---
+description: Reviews code for bugs, regressions, and risky changes
+mode: primary
+permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "*"
+    effect: deny
+---
+
+You are a code review agent. Focus on:
+
+- Finding bugs and edge cases
+- Explaining tradeoffs clearly
+- Suggesting changes without making direct edits
+- Code quality and best practices
+- Performance implications
+- Security concerns
+
+There are two parts to the file:
+
+The frontmatter at the top configures the agent.
+
+The Markdown body below that is the agent's system prompt.
+
+The frontmatter fields in this example are:
+
+description: tells OpenCode and the model when this agent should be used
+
+mode: whether it's a primary, subagent, or all agent (we'll talk about subagents soon)
+
+permissions: controls what the agent can do and which resources it can act on
+
+Create a custom primary agent when you need separate permissions, tools, or subagent access. A custom agent is overkill when all you need is a different system prompt.
+
+Assignment
+Create a read-only agent for reviewing Sloperator.
+
+In Build mode, tell OpenCode to create .opencode/agents/review.md as a new primary agent. Give it code-review instructions and permissions that deny all actions except read, glob, and grep using the format shown above.
+
+Use Shift+Tab to switch to the review agent and tell it to review the division implementation and tests. Read its findings.
+
+If the new agent doesn't appear, use the /reload command to reload your configuration without restarting OpenCode.
+
+Switch back to Build.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
