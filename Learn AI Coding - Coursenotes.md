@@ -2064,3 +2064,47 @@ Tell OpenCode to run and submit the CLI tests from the project root.
 
 Tip
 The missing test is for tokenizing @. The lexer already raises LexicalError with the message unexpected character '@'.
+
+### L6: Task Permissions
+Just because a subagent exists doesn't mean every agent should be allowed to invoke it.
+
+You can control that with subagent permission rules.
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "orchestrator": {
+      "mode": "primary",
+      "permissions": [
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        {
+          "action": "subagent",
+          "resource": "orchestrator-*",
+          "effect": "allow",
+        },
+        { "action": "subagent", "resource": "code-reviewer", "effect": "ask" },
+      ],
+    },
+  },
+}
+
+These rules give the orchestrator agent the following behavior:
+
+* denies all subagent invocation by default
+
+orchestrator-* allows any subagent ID that starts with orchestrator-
+
+code-reviewer requires approval before the orchestrator can invoke that subagent
+
+The exceptions work because OpenCode evaluates rules in order and the last matching rule wins.
+
+These rules only restrict what an agent can invoke automatically. They do not stop you from manually invoking a subagent directly through the UI.
+
+Assignment
+Block automatic delegation to explore.
+
+Tell OpenCode to append a project permission rule denying the explore resource for all subagents.
+
+Tell the primary Build agent to delegate a lexer search to explore, rather than invoking it yourself with @explore. Confirm that it cannot launch the child agent.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
