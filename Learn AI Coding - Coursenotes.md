@@ -2350,3 +2350,57 @@ Assignment
 Tell OpenCode to shorten Sloperator's README.md to fewer than 50 lines. Have it move the uv run command and other validation commands into the first 20 lines, and have it simply reference docs/spec.md instead of duplicating the entire language specification.
 
 Then tell OpenCode to run and submit the CLI tests from the project root.
+
+### L8: Compaction
+
+If you've never hit a context window limit using a "raw" AI provider's API, know that it's literally a hard stop. You just get an error saying the input is too long.
+
+To avoid this, OpenCode (like other coding agents) will automatically compact your session as you approach the context window limit. In practice, and assuming you're using a model with a reasonably large window, you'll likely never have a "hard stop" because OpenCode's auto-compaction will keep you in safe territory.
+
+How Compaction Works
+Unlike lossless compression, compaction doesn't let you reconstruct every detail from the shortened version of the context. It's lossy: some information is concretely left out.
+
+By default, OpenCode asks the model to summarize the session's history and current state, retaining some recent context alongside the summary. Earlier messages remain saved on disk, but the model continues the session using the shorter context. The summary might contain:
+
+A list of relevant files and what matters about them
+
+A summary of the goal and what's been tried so far
+
+Constraints and decisions that should persist
+
+Suggested next steps
+
+Manual vs. Automatic
+While compaction happens automatically as you approach the context window limit (you'll notice the TUI telling you that it's compacting), you can also trigger it manually at any time with the /compact command. Include instructions to guide the compaction.
+
+Compaction used to suck, but now it's pretty good at retaining relevant context.
+
+Sometimes I manually /compact after a task is "roughly done," like where I might make a Git commit. Then I continue from there in the same session.
+
+I used to make new sessions all the time, but now I tend to have super long-running sessions with more compaction.
+
+### Quiz Explained
+Let's break down each of the questions and why those answers are correct:
+
+Question 1: You must manually compact your session before hitting the token limit. (False)
+Coding agents like OpenCode handle compaction automatically when you get close to the context window ceiling. While you can manually run /compact whenever you want (for instance, after finishing a milestone), you are not required to do so to prevent the session from crashing.
+
+Question 2: What happens during compaction?
+Correct Answer: Your context window is summarized, the summary is given to the model, and older messages are omitted from future model requests.
+
+When compaction triggers:
+
+OpenCode asks the LLM to generate a summary of the conversation, goals, decisions, and relevant files so far.
+
+Older chat messages are omitted from active memory (though they still remain stored on disk).
+
+The model receives this new summary plus recent messages as its updated starting context.
+
+The alternate choice suggests that individual messages are summarized while keeping the exact same number of messages. That wouldn't effectively reduce message overhead or solve context bloat.
+
+Question 3: What can be lost during compaction?
+Correct Answer: Specific details can be omitted or "lost" in the summary.
+
+Because compaction is a lossy process—relying on the model to summarize—fine-grained details (such as a specific line of code discussed ten prompts ago, exact error messages, or subtle edge-case requirements) can be left out of the summary.
+
+It does not touch your repository's Git history or uncommitted local files; it only alters what the AI remembers in its active prompt history.
