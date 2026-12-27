@@ -1593,3 +1593,65 @@ Tell OpenCode to add a --validate flag to Sloperator to check a file's syntax wi
 While it's working, send a steering message with Enter: tell OpenCode to use a --check flag instead.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+### L5: The Prompt Box
+OpenCode's prompt box does more than just accept raw text. It has some nice ergonomic features that are worth knowing about.
+
+Selecting Files
+Type @ and start typing a filename. OpenCode will open a menu you can navigate with the arrow keys, then you can press Enter to attach it. For example:
+
+Explain how functions work in @docs/spec.md
+
+Selecting a text file has OpenCode read it into your prompt. That saves the model from having to request a read-file tool call, though large files can be truncated.
+
+Shortcuts
+Some default TUI shortcuts include:
+
+Enter sends the prompt. While the agent is working, it sends a steering message.
+
+Shift+Enter adds a newline. If your terminal doesn't support that combination, try Ctrl+Enter or Ctrl+J.
+
+Up recalls an earlier prompt when the cursor is at the start of the input. Down moves forward through prompt history when the cursor is at the end.
+
+Ctrl+C clears the input field or, if the input is already clear, exits OpenCode.
+
+Ctrl+X, then E, opens your prompt in your external editor (VISUAL, or EDITOR if VISUAL isn't set). Save and close the editor; OpenCode reads the draft back when the editor process exits. GUI editors need a wait flag, such as code --wait.
+
+Copy/Paste
+You can paste text normally into the prompt box. By default, long pastes appear as a compact label. Don't worry, OpenCode still gets the full text.
+
+OpenCode prompt box where a long paste appears as one compact orange-highlighted label, [Pasted ~35 lines], with Build · GPT-6.1 Sol Fast OpenAI shown beneath it.
+
+By default, selecting text with the mouse in the TUI copies it to your clipboard. You'll see a "Copied to clipboard" toast when it succeeds.
+
+Shell Mode
+Type ! at the start of an empty prompt to enter shell mode. It runs a shell command directly, without asking the model to run it. It's useful for quick commands, not interactive terminal programs.
+
+That said, the command and its output become part of the session, so your next prompt can refer to the result. You can use Esc to leave shell mode without running anything.
+
+Assignment
+Use TUI shortcuts to prompt the agent to create a SlopLang function.
+
+Use @ to select docs/spec.md and examples/hello.slop so your agent has context about SlopLang.
+
+Ask OpenCode to create examples/doubling.slop:
+
+It should include a double function that multiplies numbers by 2 and returns the result.
+
+Use the new function to double 13, and then print the result.
+
+Practice using Shift+Enter or Ctrl+J to add some newlines between the task and its expected output.
+
+In an empty prompt box, type ! and run uv run sloperator.py examples/doubling.slop in shell mode. Confirm that it prints 26.
+
+As practice, use Up to find the prompt you sent in step 2 (you may need to press it more than once). Inspect it, then clear it without sending it again.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
+
+Tip
+The new file should contain SlopLang code like this:
+
+clanker double(number) {
+    ship number * 2✨
+}
+hallucinate(double(13))✨ — prints 26
