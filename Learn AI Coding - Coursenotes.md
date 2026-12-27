@@ -2463,3 +2463,35 @@ Before sending another prompt, use /redo.
 Confirm the tests/test_unary_minus.py file is back.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+### L11: Forking
+
+Another powerful context-manipulation command is /fork. It creates a new session with the same context as the current session – while also letting you quickly choose a "fork point" from the recent message history.
+
+Sometimes I want to try a different approach, but I don't want to recreate all the context and history of my current session from scratch. I just fork off the latest message that has the context I actually want, and keep going in the new session.
+
+Branch to try a risky idea.
+
+Keep the main session clean.
+
+Return to the main session if the experiment fails.
+
+The fork separates the conversation, but both sessions share the same working directory. Returning to the original session does not undo file changes made in the fork... that said, you can always /fork and instruct the model to copy the files into a new worktree.
+
+Assignment
+This SlopLang program passes the result of add(1, 2) to hallucinate:
+
+clanker add(left, right) {
+    ship left + right✨
+}
+hallucinate(add(1, 2))✨
+
+So it should print 3, and the parser should recognize the inner call add(1,2) as an argument to the outer call hallucinate(). But the current tests don't cover this case, so add a new parser test in a forked session.
+
+Use /fork to branch from your current session. If you're in a brand-new session, /fork won't be available because there's nothing to fork yet.
+
+In the fork, tell OpenCode to add a tests/test_nested_calls.py file with a new test covering a call used directly as an argument to another call.
+
+Return to the original session with /sessions. Confirm that the fork's conversation is separate, while its test file is visible in the shared working directory.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
