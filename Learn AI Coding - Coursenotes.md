@@ -1823,3 +1823,46 @@ Dictate a prompt telling OpenCode to create a new examples/countdown.slop file. 
 Have OpenCode run the new example code and check its output.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+## CH5: Agents
+### L1: Agents
+Agents in OpenCode are configurable AI assistants with their own prompts, models, and permissions.
+
+OpenCode ships with two built-in primary agents, "Build" and "Plan", but you can also create your own with custom tools, model settings, instructions, etc.
+
+For example, you might want a review agent that:
+
+Can read files and diffs, but can't edit
+
+Can't run any destructive shell commands
+
+Is pre-loaded with instructions to compare each change against a set of rules
+
+Won't ever run more than 6 agentic cycles without human input
+
+I know, the word "agent" is an incredibly overloaded term... OpenCode itself is called a "coding agent," but then these configurable assistants within it are also called "agents."
+
+And OpenClaw, for example, is a very different take on agents. Sorry, that's just the way it is. Try to keep up.
+
+#### Quiz Explained
+Let's break down both questions and look at why those answers are correct:
+
+Question 1: What does a custom agent define?
+Answer: Instructions, model preferences, and permissions for a particular job
+
+An agent in tools like OpenCode isn't a new machine learning model from scratch, nor does creating one involve fine-tuning or retraining weights. Instead, an agent is a specialized configuration wrapped around existing models.
+
+As shown in the lesson's review agent example, a custom agent configures:
+
+Instructions (Prompts): What role it plays and rules it should follow (e.g., comparing changes against a specific set of rules).
+
+Model preferences: Which LLM to call for that specific workload.
+
+Permissions & Tools: What it is allowed to do or see (e.g., can read files and diffs, but cannot edit files or run destructive shell commands).
+
+Question 2: Most coding tasks require a specialized agent.
+Answer: No, the default agent works for most things.
+
+Primary built-in agents (like OpenCode's "Build" agent) come equipped with general-purpose tools to read, write, edit, and run code. For the vast majority of day-to-day coding tasks—such as implementing a function, debugging an error, or writing tests—the general assistant handles the job well without special constraints.
+
+Specialized agents are generally reserved for specific workflows where you want tightly constrained behavior, such as a read-only code reviewer or a planning agent that shouldn't touch files directly.
