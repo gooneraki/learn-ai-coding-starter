@@ -2731,3 +2731,48 @@ Assignment
 Tell OpenCode to rewrite the root AGENTS.md around four things: a brief project layout, the four validation commands, when to add regression tests, and a link to docs/spec.md for language behavior.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+### L4: AGENTS vs. README
+Should you put your project info in AGENTS.md or README.md?
+
+The answer is "both"... but please don't repeat yourself. The files can simply reference each other!
+
+README Is for Humans
+Your README.md is documentation for humans. Sometimes that's other maintainers, but sometimes it's just users! In many projects it doubles as a landing page on GitHub.
+
+It can be long, include narrative, have badges, screenshots, installation steps, a changelog link – whatever humans want to know at a glance about the project.
+
+An agent can read it, but you should only instruct it to read it on an as-needed basis.
+
+AGENTS Is for Clankers
+The root AGENTS.md is loaded into the system prompt at the start of every single session. Every token in it has a recurring cost, and it competes with your actual prompt for attention, so keep it tightly scoped.
+
+Content	README	AGENTS	Other
+"Always use slog, never fmt.Println"		X	
+"Run tests with go test ./..."		X	
+"NEVER USE .then OVER await YOU CRAZY BOT"		X	
+Setup instructions for new human devs	X		
+"To install this program locally..."	X		
+API endpoint documentation			docs/api.md
+"For this fix, leave the CLI alone"			Your prompt
+
+#### Quiz Explained
+Let's break down each question and why those answers are correct:
+
+Question 1: Standing instruction to run tests after code changes -> AGENTS.md
+AGENTS.md is meant for standing rules and project-wide instructions that an AI coding agent must follow automatically across the codebase (such as testing workflows, linting rules, or specific coding conventions).
+
+A README.md is primarily for human developers and users to understand project setup, features, or installation.
+
+Code comments only exist locally where specific code lives, so an agent won't see them as a universal rule before acting.
+
+Question 2: Meticulous details for your current task -> The session prompt
+The root AGENTS.md is loaded on every single session, so putting one-off or highly specific task details there wastes context tokens and clutters future, unrelated sessions.
+
+Detailed instructions for whatever you are building right now belong directly in your session prompt (or user message), where the agent can focus on that specific objective without permanently altering the project's baseline rules.
+
+Question 3: When does OpenCode load the project's root AGENTS.md? -> At the start of every new session
+As noted in the lesson, the root AGENTS.md is automatically included into the system prompt when a new session begins.
+
+Because it is loaded upfront every time, you don't have to explicitly tell the model to go read it, but it also means every token inside it has an ongoing context cost for each interaction.
+
