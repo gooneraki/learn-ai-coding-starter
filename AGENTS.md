@@ -18,6 +18,12 @@ uv run ruff check
 uv run ty check
 ```
 
+To run only the comparison tests from the project root:
+
+```sh
+uv run pytest tests/test_comparisons.py
+```
+
 ## Regression tests
 
 Add a regression test in `tests/` whenever you fix a bug or change observable behavior. Use the smallest input that reproduces the issue and assert the expected result or error. For bug fixes, verify that the test fails before the fix and passes afterward.
