@@ -3084,3 +3084,94 @@ Tell OpenCode to create a new create-test-program skill in the project. Given a 
 Invoke @create-test-program and tell it to create a new examples/equality.slop that compares 1 == 1, 1 == “1”, and ✅ == 1, printing each result on its own line. Review the skill and the files it produces.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+### L3: Skills Are Tools
+Skills aren't just manually invocable Markdown files. OpenCode also exposes them through the native skill tool.
+
+Your agent has a list of available skills and their descriptions.
+
+If a skill suits the task, the agent can choose to use it.
+
+Then the skill's full instructions are loaded into context.
+
+You might be thinking, "Wait, aren't skills literally just a tool that returns a hard-coded string?"
+
+Well... mostly yes. I mean, the skill directory can contain scripts and other files related to the prompt, but it's not much more than that.
+
+Some people think there's going to be this global database of skills that we'll all download from. I think there's mostly just two kinds of useful skills:
+
+Skills you and your team write that are hyper-specific to your project and workflow
+
+Skills that are published alongside a library or API so that users of those products can give their agents instructions for how to use them more effectively.
+
+Good skills are specific, not generalized "magic prompts".
+
+#### Quiz 
+Let's break down both questions and examine why those answers are correct:
+
+Question 1: When does a skill's full markdown body enter the session context?
+Why "When the skill is loaded" is correct:
+
+Context efficiency: LLMs have finite context windows, and every token loaded costs memory and attention. If OpenCode loaded the full Markdown text of every skill upfront just to show what's available, it would flood the context with unnecessary instructions.
+
+The two-step tool pattern:
+
+Initially, the model only sees high-level metadata (a list of skill names and brief descriptions).
+
+Only when the model evaluates a task and determines that a specific skill is relevant does it invoke the skill tool.
+
+Invoking that tool "loads" the skill, returning the full Markdown instructions into the active conversation context so the agent can follow them.
+
+Question 2: You should copy skills from the internet - more skills = better model performance.
+Why "No, create your own skills as needed and only download skills purpose-built for third-party APIs" is correct:
+
+Quality over quantity: Adding dozens of random skills from the internet dilutes the model's focus, increases confusion about which tool/prompt to follow, and clutters the system prompt with generic rules.
+
+Specificity matters: The best instructions are tailored to your exact repository, coding conventions, architectural decisions, and team workflows. Generic "magic prompts" rarely fit real-world project needs.
+
+The exception for third-party tools: Official or purpose-built skills for specific libraries or APIs provide accurate syntax and usage guidelines directly from the authors, preventing the agent from hallucinating outdated patterns.
+
+### L4: Skill Permissions
+Just like tools, skill permissions can be controlled via opencode.jsonc:
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "skill", "resource": "internal-*", "effect": "deny" },
+    { "action": "skill", "resource": "experimental-*", "effect": "ask" },
+  ],
+}
+
+The modes are the same, and wildcard rules work the same way:
+
+allow: the skill loads immediately
+
+ask: OpenCode asks before loading it
+
+deny: the skill is hidden from the agent and inaccessible to it
+
+You can also give one agent its own skill rules:
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "plan": {
+      "permissions": [
+        { "action": "skill", "resource": "*", "effect": "deny" },
+        { "action": "skill", "resource": "internal-*", "effect": "allow" },
+      ],
+    },
+  },
+}
+
+Rules are ordered, so the narrower internal-* allow wins because it comes after the wildcard deny.
+
+Assignment
+Tell OpenCode to require approval before loading the create-test-program skill.
+
+In a new session and without using the @ prefix, tell it to use that skill to review examples/equality.slop and its test.
+
+Approve the skill-loading request when it appears.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
