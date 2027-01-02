@@ -3340,3 +3340,121 @@ Invoke /playground 8080, then invoke it again. Inspect the injected listener lis
 With the playground still running, tell OpenCode to run and submit the CLI tests from the project root.
 
 You can ask OpenCode to stop the playground after you pass.
+
+## CH10: MCP
+### L1: MCP
+MCP, or Model Context Protocol, is an open standard for systems (usually web APIs, but not necessarily) to expose tools, prompts, and data to AI agents.
+
+That means an MCP server can give your agent access to things like:
+
+Issue trackers
+
+External docs
+
+Databases
+
+Internal APIs
+
+OpenCode, or any AI agent, connects over stdio to a local MCP that fronts a Local Media Server, and over HTTP to remote MCPs for Google Workspace and Linear.
+
+While yes, you could just expose a REST API and a publicly hosted SKILL file and call it a day, MCP was actually released before SKILLs, and it's a more tight-knit integration than just "here's some docs and an API, good luck with curl."
+
+An MCP server is not just a prompt. It's more like an external tool provider. So instead of having to write 17 custom tools to integrate with the Stripe API, Stripe exposes a publicly hosted MCP server. You connect to it once, and you get all those tools through a standardized interface.
+
+Architecture
+MCP's architecture is pretty interesting. It certainly got rolled out in a big hurry and it hasn't been without its critiques. However, it was revised and has gained a lot of adoption and, as such, is likely here to stay.
+
+There are three main components to an MCP system:
+
+MCP Host: The AI application that coordinates and manages one or multiple MCP clients
+
+MCP Client: A component that maintains a connection to an MCP server and obtains context from the server for the MCP host to use
+
+MCP Server: A program that provides context to MCP clients
+
+As a user, the "MCP Host" and "MCP Client" kinda feel like the same thing. For example, in OpenCode, OpenCode itself is the "MCP Host", and as you add new MCP server connections, OpenCode creates a new dedicated "MCP Client" for each one.
+
+Communication Protocol
+MCP servers can run locally or remotely. For local connections, stdio direct process transport is used for maximum performance. For remote connections, streamable HTTP is used.
+
+As far as the actual data format being sent on those transports, MCP uses JSON-RPC 2.0. It's a simple JSON-based protocol that feels more like function calls than an HTTP "REST" API.
+
+#### Quiz
+Let's break down both questions and why those answers are correct!
+
+Question 1: What does MCP standardize?
+Correct Answer: How clients access external tools, prompts, and resources
+
+MCP stands for Model Context Protocol. Its core purpose is to be an open standard that connects AI applications to external systems (databases, APIs, issue trackers, etc.).
+
+Rather than every service building a proprietary way to expose its tools and data to AI models, MCP creates a shared contract.
+
+It defines the protocol for how an AI client asks for and receives tools, prompts, and context from external servers.
+
+It doesn't dictate arbitrary business details like tool pricing, nor is it an acronym for "Model Client Provider."
+
+Question 2: When OpenCode calls a tool exposed by an MCP server, what is OpenCode's role?
+Correct Answer: It is the host, using an MCP client to communicate with the server
+
+The lesson outlines three distinct roles in the architecture:
+
+MCP Host: The overarching AI application (here, OpenCode).
+
+MCP Client: The component inside the host that manages the connection to an MCP server.
+
+MCP Server: The external program that actually provides tools or data (such as Stripe, Linear, or a local file server).
+
+When OpenCode interacts with an MCP server:
+
+OpenCode is the Host coordinating everything.
+
+To talk to each external MCP server, OpenCode spins up and uses a dedicated MCP Client.
+
+The external service runs the MCP Server where the tool logic lives.
+
+Therefore, OpenCode isn't the server implementing the tool—it is the host utilizing an internal client to communicate with the external server.
+
+### L2: Configure MCP
+You configure MCP servers in your OpenCode config:
+
+Project-level: opencode.jsonc (in the project root)
+
+Global: ~/.config/opencode/opencode.jsonc
+
+It ends up looking something like this:
+```
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "oauth": false,
+        "headers": {
+          "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}",
+        },
+      },
+    },
+  },
+}
+```
+Context7 is a remote MCP documentation server that gives current library/framework docs and examples on demand.
+
+Keep credentials out of the file with {env:CONTEXT7_API_KEY}. OpenCode reads the value from the environment when it loads the config.
+
+Authentication
+Most remote MCP servers require authentication of some sort. After all, the big idea behind MCP is usually to provide "programmatic" access to some data or service, and those services are almost always gated behind some kind of auth.
+
+API keys are common for internal/dev tools for their simplicity. They require you to manage the key yourself and don't have a built-in flow for refreshing tokens.
+
+Context7 also offers access without an API key, but at a lower rate limit.
+
+Assignment
+Connect OpenCode to Context7 so it can look up library documentation.
+
+Tell OpenCode to add a project-level remote server named context7 at https://mcp.context7.com/mcp. Use its public, rate-limited connection without an API-key header.
+
+Use Context7 to look up how pytest runs the same test with different inputs using parametrize. Inspect the tool result and confirm the linked source describes that behavior.
+
+Tell OpenCode to run and submit the CLI tests from the project root. Connection failures carry no penalty.
