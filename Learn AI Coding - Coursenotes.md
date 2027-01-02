@@ -3458,3 +3458,75 @@ Tell OpenCode to add a project-level remote server named context7 at https://mcp
 Use Context7 to look up how pytest runs the same test with different inputs using parametrize. Inspect the tool result and confirm the linked source describes that behavior.
 
 Tell OpenCode to run and submit the CLI tests from the project root. Connection failures carry no penalty.
+
+### L3: OAuth
+OpenCode supports two forms of authentication:
+
+API-key-style auth through custom headers
+
+OAuth flows that OpenCode can kick off and manage
+
+Celesketch is a free tool we (Boot.dev) built for drawing 3D maps of software architecture. With OAuth, you can give OpenCode permission to create maps directly.
+
+OpenCode can detect that Celesketch requires authentication, kick off the flow, and store the resulting tokens for future use. The config is pretty simple:
+```
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "celesketch": {
+        "type": "remote",
+        "url": "https://www.celesketch.com/mcp",
+      },
+    },
+  },
+}
+```
+When the server reports that it needs authentication, start the sign-in flow from OpenCode's MCP interface or with opencode mcp auth <name>. Open the authorization URL it gives you in a browser.
+
+OpenCode stores the resulting credentials outside your project configuration. You shouldn't need to manage that storage directly. Use opencode mcp logout <name> when you want to remove credentials.
+
+More Complex Flows
+Where this gets a bit hairier is if the MCP server doesn't support Dynamic Client Registration. In that case (like with the GitHub MCP), you need to register and provide a client ID and secret in the config (guh):
+```
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "oauth": {
+          "client_id": "{env:GITHUB_MCP_CLIENT_ID}",
+          "client_secret": "{env:GITHUB_MCP_CLIENT_SECRET}",
+        },
+      },
+    },
+  },
+}
+```
+CLI Commands
+If you're having trouble with authentication, here are a few of the commands that can help you debug:
+
+opencode mcp list: List all servers and their authorization status.
+
+opencode mcp auth <name>: Authenticate with an MCP server.
+
+opencode mcp logout <name>: Remove stored credentials.
+
+Assignment
+Configure OpenCode to use Celesketch in your Sloperator project.
+
+Tell OpenCode to add the celesketch server shown above to the project's opencode.jsonc alongside context7.
+
+Run opencode mcp list from the project root. You should see needs authentication next to celesketch, or connected if you've already authorized it.
+
+Optional: Want to see Sloperator in 3D? You can skip these steps and submit without a Celesketch account.
+
+Run /mcps in OpenCode and select celesketch. Sign in with GitHub or email in your browser, then click Authorize.
+
+Ask OpenCode to use Celesketch to create a private map of what happens when you click Run in the Sloperator playground. Have it give you the editor link before it starts drawing.
+
+Open the map and watch as OpenCode draws the components and connections in real time via the MCP!
+
+Tell OpenCode to run and submit the CLI tests from the project root. Connection failures carry no penalty.
