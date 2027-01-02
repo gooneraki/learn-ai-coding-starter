@@ -2933,3 +2933,27 @@ Tell it to add a rule to AGENTS.md to run the ruff formatter after any code chan
 Tell it to add tests for the behavior above in a new tests/test_string_addition.py. Watch whether it runs the formatter without a reminder.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+### L4: Tests
+Linters and type checks tell the agent whether the code is structurally valid. Tests tell it whether the code does the right thing. There are two types of tests, generally speaking:
+
+Unit tests for fast, local correctness checks
+
+Integration tests for realistic end-to-end behavior
+
+If your agent keeps "fixing" one bug while creating another, that's a strong signal that your test coverage is too thin or your test loop is too slow. When the agent can run go test ./... or pytest after every change and get an immediate pass/fail, it self-corrects much more reliably.
+
+Assignment
+Catch a loop bug with a test before fixing it. This SlopLang code:
+
+ralph ❌ {
+    hallucinate(“never”)✨
+}
+
+should print nothing: the condition is false from the start, so the loop shouldn't run even once. But currently, it prints never!
+
+Tell OpenCode to add a test in tests/test_loops.py that asserts that this program prints nothing. Have it run the test and show you the failure without fixing the bug yet.
+
+Tell it to fix the loop's behavior in the interpreter code, then rerun the tests. Confirm the fix worked.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
