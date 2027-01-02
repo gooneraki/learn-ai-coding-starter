@@ -9,6 +9,8 @@
 
 ## Validation
 
+After any code changes, run `uv run ruff format` from the project root before running the validation checks.
+
 Run all four commands from the project root:
 
 ```sh
