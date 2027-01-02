@@ -2957,3 +2957,82 @@ Tell OpenCode to add a test in tests/test_loops.py that asserts that this progra
 Tell it to fix the loop's behavior in the interpreter code, then rerun the tests. Confirm the fix worked.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+### L5: AI and Test Economics
+Writing tests with AI is way cheaper than writing them by hand, which changes the ol' "How many tests are enough tests" debate in an interesting way.
+
+These days, you can be more aggressive about adding targeted tests because the cost of writing them has come down. But "cheap to write" does not mean "generate 1,000 brittle, low-quality tests."
+
+Good tests communicate expected behavior. You still don't want redundant, brittle, or meaningless tests just because someone told you 100% test coverage is a "best practice."
+
+That said, if there's undertested code that's been running correctly and deserves to be covered by tests, it's great to get the agent to help you increase the test coverage.
+
+Should I Keep AI-Written Tests?
+I've had people ask me:
+
+"My agent makes a lot of new tests for each change. Should I commit them all? Or let the agent discard them after it ensures the code works?"
+
+Some developers assume that all correct tests are keepers. But I actually have a higher standard:
+
+If I'm confident that the current expected behavior of the code will be around long-term, I keep tests. Good tests help prevent regressions.
+
+If the behavior is likely to change as the code is refactored, extended, or deleted, or as business logic changes, then I'll discard those tests after validating that the code works. Less code to maintain and change later.
+
+I do this because I don't want thousands of tests for specific behavior that happens to be correct now, but that will likely get respecified later. For example:
+
+A function that extracts email addresses from PDF files will likely always do that, and keeping tests for that saves me work later.
+
+A function that sends a specific greeting message to new Discord users is very likely to change as the marketing team experiments with different messaging, so keeping tests for that creates more work later.
+
+
+#### Interview with Boots
+Boots
+SlopLang should recognize 67 as a number and reject @ with a lexical error. An agent proposes these four tests for that behavior. Which would you keep, combine, or delete, and why? Assume the imports are present.
+```
+# 1
+def test_integer_value():
+    assert tokenize("67")[0].literal == 67
+
+# 2
+def test_another_integer_value():
+    assert tokenize("68")[0].literal == 68
+
+# 3
+def test_invalid_character():
+    with pytest.raises(LexicalError, match="unexpected character '@'"):
+        tokenize("@")
+
+# 4
+def test_token_equals_itself():
+    token = tokenize("67")[0]
+    assert token == token
+```
+
+#### Expected answer
+Keep tests 1 and 3 because they verify meaningful expected behavior. Delete test 2 because it adds little new coverage, and test 4 because comparing a token against itself does not verify its correctness.
+
+## CH9: Skills
+### L1: Skills
+A "skill" is (mostly) just a reusable prompt for an agent.
+
+Skills are simple, but they're useful enough to deserve serious attention. They sit in the sweet spot between "type the same giant prompt again" and "stuff every possible instruction into AGENTS.md forever."
+
+Why Skills Exist
+The problem with typing a new hyper-detailed prompt is the fundamental problem all AI aims to solve: we're lazy af and don't like to type.
+
+The problem with using AGENTS.md and other documentation for all your reusable prompts is that there are a lot of prompts you'll want to reuse often, but not in literally every session.
+
+Skills are prompts that you reuse frequently, but not in every session.
+
+A skill is a directory with a Markdown file and optional additional assets, like scripts or other resources. The agent can load the skill automatically, or you can load it manually. For example, I have a talk-to-database skill. It tells the agent how to connect to my production database safely (and in read-only mode) so that it can answer questions about the data without having to re-explain all the steps specific to my setup each time.
+
+Assignment
+Add type checking to Sloperator's validation skill so the agent checks for type errors whenever you use it.
+
+Tell OpenCode to read .agents/skills/validate/SKILL.md.
+
+Tell it to add uv run ty check as the fourth check, after the tests, formatting check, and linter. Have it update the skill's description to mention type checking too.
+
+Invoke @validate. Watch it run all four checks, then summarize the results.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
