@@ -2817,3 +2817,51 @@ Tell OpenCode to fix the operator-precedence bug so the code prints ✅. Have it
 Tell it to record the test command for tests/test_comparisons.py in AGENTS.md so it knows how to run future comparison tests.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+## CH8: Feedback Loops
+### L1: Feedback Loops
+AI agents are not completely useless better when they can get fast, accurate, and automated feedback about their work. A feedback loop is simple:
+
+Attempt a change
+
+Run a check
+
+Inspect the results of the check
+
+Repeat
+
+Click to hide video
+
+Humans do best with tight feedback loops as well, but it's even more important for AI because if the checks are good, the AI can get pretty dang far without needing to be babysat the whole way. Examples of "checks" include:
+
+Unit tests (or integration and even end-to-end tests)
+
+Formatters
+
+Linters
+
+Type checkers
+
+Compilers
+
+Great feedback loops do two things:
+
+Catch bad changes quickly (before the agent builds on top of them)
+
+Give the agent precise feedback about what failed so it can make a fix without guessing
+
+Assignment
+Add support for !, SlopLang's "not" operator. This code:
+
+hallucinate(!✅, !❌, !!✅)✨
+
+should print ❌ ✅ ✅. The ! operator flips a boolean, and using it twice flips it back. Currently, Sloperator doesn't support it. Using ! on a number or string should produce a SlopLang runtime error.
+
+Tell OpenCode to add the behavior above, along with tests and an update to docs/spec.md.
+
+Tell it to run the ruff formatter, and if formatting changes are needed, tell it to fix them and rerun the check.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
+
+Agents are pretty smart at determining the next steps. My agent often does the ruff formatting without my mentioning formatting in the prompt.
+
