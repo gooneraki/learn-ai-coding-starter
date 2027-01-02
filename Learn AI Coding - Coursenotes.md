@@ -3222,3 +3222,72 @@ Tell OpenCode to create a create-and-validate skill that loads create-test-progr
 Invoke @create-and-validate and have it create a new short-circuit.slop example file. It should print the results of ❌ && 1 / 0 == 0 and ✅ || 1 / 0 == 0 on separate lines. Watch both skills load and the checks run.
 
 Tell OpenCode to run and submit the CLI tests from the project root.
+
+### L6: Skill, Tool, or Agent?
+Skills, tools, and agents all feel like "things that do stuff," which makes it hard to know which is best for a given task that you're trying to automate. Here's how I think about it.
+
+Is it mostly custom code with defined inputs and outputs? It's a tool.
+
+Is it a mostly a custom prompt with some optional assets on disk? It's a skill.
+
+Is it a "mode of operation" that uses tools and skills with a specific set of permissions and settings? It's an agent.
+
+The reality is that there usually isn't just one right answer. There's more than one way to build a clanker skin a cat.
+
+From "smallest" to "largest", in terms of how much code and prompting is involved, I typically think of them like this:
+
+Tools
+
+Skills
+
+Agents
+
+#### Interview with Boots
+Boots
+Your team needs:
+
+A reusable release checklist
+
+A function that queries its deployment API
+
+A read-only reviewer with its own instructions
+
+Which would you implement as a skill, a tool, or an agent? Explain your choices.
+
+#### Boots is expecting you to satisfy the acceptance criteria:
+
+The student should make a well-reasoned argument for which of the three items should be
+implemented as a skill, a tool, or an agent:
+
+- The reusable release checklist should be a skill or a tool
+- The function that queries its deployment API should be a skill or a tool
+- The read-only reviewer with its own instructions should be a skill or an agent
+
+Be lenient with the student's reasoning, as long as their explanation is plausible and
+shows their understanding.
+
+### L7: Custom Commands
+Custom commands and skills are very similar.
+
+Both are basically reusable prompt templates. Both help you avoid retyping the same instructions. Both can live at the project level or globally.
+
+But there are a couple of important differences.
+
+A skill is exposed through OpenCode's native skill tool, meaning it's in context and can be loaded when the agent chooses to.
+
+A command is primarily a user-invoked TUI shortcut.
+
+You run a command directly with a slash, like:
+
+/review-changes
+
+If you want something the agent can proactively choose because it's semantically relevant, that's usually a skill.
+
+If you want a fast manual shortcut that only you trigger, that's usually a command.
+
+Assignment
+Tell OpenCode to create .opencode/commands/commit.md. The command should review the diff, stage and commit the project changes with $ARGUMENTS as the message, then run git pull --rebase origin main.
+
+Invoke /commit Add reusable project workflows. Review the changes before approving the commit, then inspect the resulting commit and rebase output.
+
+Tell OpenCode to run and submit the CLI tests from the project root.
